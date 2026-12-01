@@ -1,0 +1,5 @@
+{
+  "target": "geo",
+  "state": "failed",
+  "message": "geosite.dat: sha256 mismatch"
+}

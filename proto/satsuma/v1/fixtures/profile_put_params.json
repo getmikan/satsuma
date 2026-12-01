@@ -1,0 +1,5 @@
+{
+  "id": "",
+  "name": "Desync only",
+  "content": "rules:\n  - MATCH,DIRECT\n"
+}

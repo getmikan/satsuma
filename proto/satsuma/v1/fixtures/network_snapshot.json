@@ -1,0 +1,78 @@
+{
+  "taken_at": "2026-12-01T10:00:00Z",
+  "default_v4": {
+    "iface": "wlan0",
+    "gateway": "192.168.1.1"
+  },
+  "default_v6": {
+    "iface": "wlan0",
+    "gateway": "fe80::1"
+  },
+  "wifi": {
+    "iface": "wlan0",
+    "ssid": "Home 5G",
+    "bssid": "a4:2b:b0:01:02:03",
+    "default_route": true
+  },
+  "interfaces": [
+    {
+      "name": "lo",
+      "index": 1,
+      "kind": "loopback",
+      "up": true,
+      "mtu": 65536,
+      "addrs": [
+        "127.0.0.1/8",
+        "::1/128"
+      ]
+    },
+    {
+      "name": "wlan0",
+      "index": 30,
+      "kind": "wifi",
+      "up": true,
+      "mtu": 1500,
+      "addrs": [
+        "192.168.1.23/24",
+        "2a02:6b8::23/64"
+      ]
+    },
+    {
+      "name": "rmnet_data2",
+      "index": 18,
+      "kind": "cellular",
+      "up": true,
+      "mtu": 1500,
+      "addrs": [
+        "10.170.1.5/30"
+      ]
+    },
+    {
+      "name": "wlan1",
+      "index": 41,
+      "kind": "tether",
+      "up": true,
+      "mtu": 1500,
+      "addrs": [
+        "192.168.43.1/24"
+      ]
+    }
+  ],
+  "hotspot": {
+    "active": true,
+    "ifaces": [
+      "wlan1"
+    ],
+    "cidrs": [
+      "192.168.43.0/24"
+    ]
+  },
+  "dns_servers": [
+    "192.168.1.1",
+    "2a02:6b8::feed:ff"
+  ],
+  "private_dns": {
+    "mode": "opportunistic",
+    "hostname": ""
+  }
+}

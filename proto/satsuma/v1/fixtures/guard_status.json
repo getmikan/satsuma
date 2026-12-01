@@ -1,0 +1,25 @@
+{
+  "enabled": true,
+  "active": true,
+  "locked": [
+    {
+      "package": "org.telegram.messenger",
+      "user_id": 0,
+      "uid": 10245,
+      "allow_trusted_home": true,
+      "resolved": true
+    },
+    {
+      "package": "com.whatsapp",
+      "user_id": 10,
+      "uid": 0,
+      "allow_trusted_home": false,
+      "resolved": false
+    }
+  ],
+  "trusted_home_active": false,
+  "active_tun_ifaces": [],
+  "blocked_packets": 1834,
+  "blocked_bytes": 220416,
+  "updated_at": "2026-12-01T10:00:00Z"
+}

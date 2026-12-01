@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "id": 42,
+  "method": "profiles.activate",
+  "params": {
+    "id": "home-sub"
+  }
+}

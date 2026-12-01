@@ -1,0 +1,10 @@
+{
+  "type": "log",
+  "time": "2026-12-01T10:00:05Z",
+  "data": {
+    "time": "2026-12-01T10:00:05Z",
+    "level": "error",
+    "source": "daemon",
+    "message": "netmon: route subscription closed, resubscribing"
+  }
+}

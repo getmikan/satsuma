@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_title">Автоматизация</string>
+    <string name="automation_save">Сохранить</string>
+
+    <string name="automation_network_added">Сеть добавлена в доверенные.</string>
+    <string name="automation_no_wifi">Телефон не подключён к Wi-Fi.</string>
+    <string name="automation_invalid_ssid">Демон не может прочитать имя сети, или оно длиннее 32 байт.</string>
+    <string name="automation_invalid_bssid">Демон не может прочитать адрес точки доступа (BSSID) этой сети.</string>
+    <string name="automation_label_too_long">Метка длиннее 64 символов.</string>
+    <string name="automation_duplicate_network">Эта сеть уже в доверенных.</string>
+    <string name="automation_limit_reached">Доверенных сетей может быть не больше 64.</string>
+
+    <string name="automation_trusted_title">Доверенный Wi-Fi</string>
+    <string name="automation_trusted_hint">Сеть доверенная, когда совпадают и имя (SSID), и адрес точки доступа (BSSID). Точка доступа поблизости может повторить оба и выдать себя за доверенную сеть, поэтому доверенная сеть снижает защиту ради удобства. В доверенной сети заблокированные приложения с разрешённым домашним доступом могут работать без прокси.</string>
+    <string name="automation_pause_title">Пауза в доверенном Wi-Fi</string>
+    <string name="automation_pause_summary">Прокси встаёт на паузу, пока телефон в доверенной сети, и включается снова, когда телефон из неё уходит. Заблокированные приложения остаются заблокированными.</string>
+    <string name="automation_current_title">Текущая сеть</string>
+    <string name="automation_current_none">Нет подключения к Wi-Fi.</string>
+    <string name="automation_add_current">Доверять этой сети</string>
+    <string name="automation_current_trusted">Уже в доверенных</string>
+    <string name="automation_trusted_empty">Доверенных сетей пока нет.</string>
+    <string name="automation_rename">Изменить метку</string>
+    <string name="automation_label_field">Метка</string>
+    <string name="automation_remove">Удалить сеть</string>
+    <string name="automation_remove_title">Удалить %1$s?</string>
+    <string name="automation_remove_text">Добавить сеть снова можно будет только при подключении к ней.</string>
+    <string name="automation_remove_confirm">Удалить</string>
+
+    <string name="automation_hotspot_title">Точка доступа</string>
+    <string name="automation_hotspot_hint">Что происходит с трафиком устройств, подключённых к точке доступа или модему этого телефона.</string>
+    <string name="automation_hotspot_bypass">Напрямую</string>
+    <string name="automation_hotspot_proxy">Через прокси</string>
+    <string name="automation_hotspot_active">Точка доступа включена</string>
+    <string name="automation_hotspot_inactive">Точка доступа выключена</string>
+    <string name="automation_hotspot_ifaces">Интерфейсы</string>
+    <string name="automation_hotspot_cidrs">Подсети</string>
+
+    <string name="automation_dns_title">Частный DNS</string>
+    <string name="automation_dns_hint">Частный DNS Android (DNS поверх TLS, порт 853) идёт мимо DNS прокси.</string>
+    <string name="automation_dns_mode">Режим Android: %1$s</string>
+    <string name="automation_dns_mode_off">выключен</string>
+    <string name="automation_dns_mode_opportunistic">автоматически</string>
+    <string name="automation_dns_mode_hostname">имя хоста провайдера (%1$s)</string>
+    <string name="automation_dns_mode_unknown">неизвестен</string>
+    <string name="automation_dns_reject_title">Отклонять порт 853</string>
+    <string name="automation_dns_reject_summary">Пока прокси работает, а частный DNS отключён или работает автоматически, подключения к порту 853 отклоняются, и Android переходит на обычный DNS через порт 53, который обрабатывает прокси. Когда прокси выключен, на паузе или в аварийном режиме, порт 853 открыт. Заданное имя хоста провайдера не затрагивается.</string>
+    <string name="automation_dns_strict_warning">Частный DNS задан именем хоста провайдера. В этом режиме Android отправляет туда все DNS-запросы через порт 853 мимо прокси, в том числе запросы заблокированных приложений. Чтобы запросы шли через прокси, выберите для частного DNS режим «Автоматически» или «Отключено».</string>
+</resources>

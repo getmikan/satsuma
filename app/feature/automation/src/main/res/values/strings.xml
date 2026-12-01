@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_title">Automation</string>
+    <string name="automation_save">Save</string>
+
+    <string name="automation_network_added">Network added to the trusted list.</string>
+    <string name="automation_no_wifi">The phone is not connected to Wi-Fi.</string>
+    <string name="automation_invalid_ssid">The daemon cannot read the network name, or it is longer than 32 bytes.</string>
+    <string name="automation_invalid_bssid">The daemon cannot read the access point address (BSSID) of this network.</string>
+    <string name="automation_label_too_long">The label is longer than 64 characters.</string>
+    <string name="automation_duplicate_network">This network is already trusted.</string>
+    <string name="automation_limit_reached">There can be at most 64 trusted networks.</string>
+
+    <string name="automation_trusted_title">Trusted Wi-Fi</string>
+    <string name="automation_trusted_hint">A network is trusted when both its name (SSID) and its access point address (BSSID) match. A nearby access point can copy both and pass for a trusted network, so trusting one lowers protection for convenience. On a trusted network, locked apps that are allowed home access may skip the proxy.</string>
+    <string name="automation_pause_title">Pause on trusted Wi-Fi</string>
+    <string name="automation_pause_summary">The proxy pauses while the phone is on a trusted network and resumes when it leaves. Locked apps stay locked.</string>
+    <string name="automation_current_title">Current network</string>
+    <string name="automation_current_none">Not connected to Wi-Fi.</string>
+    <string name="automation_add_current">Trust this network</string>
+    <string name="automation_current_trusted">Already trusted</string>
+    <string name="automation_trusted_empty">No trusted networks yet.</string>
+    <string name="automation_rename">Edit label</string>
+    <string name="automation_label_field">Label</string>
+    <string name="automation_remove">Remove network</string>
+    <string name="automation_remove_title">Remove %1$s?</string>
+    <string name="automation_remove_text">You can add it again only while connected to it.</string>
+    <string name="automation_remove_confirm">Remove</string>
+
+    <string name="automation_hotspot_title">Hotspot</string>
+    <string name="automation_hotspot_hint">What happens to traffic of devices connected to this phone\'s hotspot or tethering.</string>
+    <string name="automation_hotspot_bypass">Directly</string>
+    <string name="automation_hotspot_proxy">Through the proxy</string>
+    <string name="automation_hotspot_active">Hotspot is on</string>
+    <string name="automation_hotspot_inactive">Hotspot is off</string>
+    <string name="automation_hotspot_ifaces">Interfaces</string>
+    <string name="automation_hotspot_cidrs">Subnets</string>
+
+    <string name="automation_dns_title">Private DNS</string>
+    <string name="automation_dns_hint">Android\'s Private DNS (DNS over TLS, port 853) goes past the proxy\'s DNS.</string>
+    <string name="automation_dns_mode">Android mode: %1$s</string>
+    <string name="automation_dns_mode_off">off</string>
+    <string name="automation_dns_mode_opportunistic">automatic</string>
+    <string name="automation_dns_mode_hostname">provider hostname (%1$s)</string>
+    <string name="automation_dns_mode_unknown">unknown</string>
+    <string name="automation_dns_reject_title">Reject port 853</string>
+    <string name="automation_dns_reject_summary">While the proxy runs and Private DNS is off or automatic, connections to port 853 are refused, so Android falls back to ordinary DNS on port 53, which the proxy handles. When the proxy is off, paused or in fail-safe, port 853 is left open. A provider hostname is left alone.</string>
+    <string name="automation_dns_strict_warning">Private DNS is set to a provider hostname. In this mode Android sends every lookup there over port 853, past the proxy, locked apps included. To keep lookups in the proxy, set Private DNS to Automatic or Off.</string>
+</resources>

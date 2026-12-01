@@ -1,0 +1,21 @@
+{
+  "packages": [
+    {
+      "package": "org.telegram.messenger",
+      "app_id": 10245,
+      "users": [
+        0,
+        10
+      ],
+      "system": false
+    },
+    {
+      "package": "com.android.vending",
+      "app_id": 10112,
+      "users": [
+        0
+      ],
+      "system": true
+    }
+  ]
+}

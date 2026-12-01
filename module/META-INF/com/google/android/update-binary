@@ -1,0 +1,29 @@
+#!/sbin/sh
+# Magisk's module installer stub: Magisk runs it to install the zip (KernelSU
+# and APatch install the module themselves and ignore this file). It hands
+# over to Magisk's own install_module, which sources customize.sh.
+
+umask 022
+
+ui_print() { echo "$1"; }
+
+require_new_magisk() {
+    ui_print "*******************************"
+    ui_print " Please install Magisk v20.4+! "
+    ui_print "*******************************"
+    exit 1
+}
+
+# Read by util_functions.sh.
+export OUTFD="$2"
+export ZIPFILE="$3"
+
+mount /data 2>/dev/null
+
+[ -f /data/adb/magisk/util_functions.sh ] || require_new_magisk
+# shellcheck source=/dev/null
+. /data/adb/magisk/util_functions.sh
+[ "$MAGISK_VER_CODE" -lt 20400 ] && require_new_magisk
+
+install_module
+exit 0

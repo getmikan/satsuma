@@ -1,0 +1,16 @@
+Wifi is enabled
+Wifi scanning is always available
+==== Primary ClientModeManager instance ====
+Wifi is connected to "Кафе, BSSID: guest"
+WifiInfo: SSID: "Кафе, BSSID: guest", BSSID: 58:8b:f3:aa:10:2e, MAC: 2a:4f:91:0c:33:e1, IP: /192.168.31.140, Security type: 2, Supplicant state: COMPLETED, Wi-Fi standard: 11ax, RSSI: -61, Link speed: 573Mbps, Tx Link speed: 573Mbps, Max Supported Tx Link speed: 1201Mbps, Rx Link speed: 432Mbps, Max Supported Rx Link speed: 1201Mbps, Frequency: 5745MHz, Net ID: 12, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"Кафе, BSSID: guest"MLO Information: , Is TID-To-Link-Map supported: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>
+successfulTxPackets: 5521
+successfulTxPacketsPerSecond: 0.3
+retriedTxPackets: 12
+retriedTxPacketsPerSecond: 0.0
+lostTxPackets: 0
+lostTxPacketsPerSecond: 0.0
+successfulRxPackets: 9930
+successfulRxPacketsPerSecond: 1.2
+==== Secondary Transient ClientModeManager instance ====
+Wifi is connected to "Setup-1234"
+WifiInfo: SSID: "Setup-1234", BSSID: 02:1a:11:22:33:44, MAC: 8e:00:12:34:56:78, IP: /192.168.4.2, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: 11n, RSSI: -40, Link speed: 72Mbps, Frequency: 2412MHz, Net ID: 13, IsPrimary: 0

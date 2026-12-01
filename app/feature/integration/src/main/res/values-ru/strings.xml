@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="integration_title">Интеграции</string>
+
+    <string name="integration_api_title">Intent API</string>
+    <string name="integration_api_hint">Tasker, MacroDroid и adb могут запускать и останавливать прокси командой с секретом. По умолчанию выключено.</string>
+    <string name="integration_api_switch">Принимать команды от других приложений</string>
+    <string name="integration_api_switch_summary">Пока включено, любое приложение на этом телефоне может найти приёмник команд. Команды без верного секрета игнорируются.</string>
+
+    <string name="integration_secret_title">Секрет</string>
+    <string name="integration_secret_hint">Каждая автоматизация отправляет его с командой. Кто знает секрет, тот может выключить прокси.</string>
+    <string name="integration_secret_show">Показать секрет</string>
+    <string name="integration_secret_hide">Скрыть секрет</string>
+    <string name="integration_secret_copy">Скопировать секрет</string>
+    <string name="integration_secret_regenerate">Создать новый секрет</string>
+    <string name="integration_secret_regenerate_title">Создать новый секрет?</string>
+    <string name="integration_secret_regenerate_text">Автоматизации со старым секретом перестанут работать, пока вы не впишете в них новый.</string>
+    <string name="integration_secret_regenerate_confirm">Создать</string>
+    <string name="integration_secret_clip_label">Секрет Satsuma</string>
+    <string name="integration_secret_token">&lt;секрет&gt;</string>
+
+    <string name="integration_commands_title">Команды</string>
+    <string name="integration_commands_hint">Команда передаётся в extra %1$s, секрет — в extra %2$s.</string>
+    <string name="integration_command_start">Запустить прокси.</string>
+    <string name="integration_command_stop">Остановить прокси.</string>
+    <string name="integration_command_toggle">Остановить прокси, если он включён (пауза и аварийный режим тоже считаются включённым), иначе запустить.</string>
+    <string name="integration_command_restart">Перезапустить прокси.</string>
+    <string name="integration_command_activate_profile">Переключиться на другой профиль; его id передаётся в extra %1$s.</string>
+
+    <string name="integration_examples_title">Примеры</string>
+    <string name="integration_examples_hint">Android доставляет команду Satsuma, только если указан пакет, поэтому заполняйте его всегда.</string>
+    <string name="integration_example_tasker_path">Задача → + → Система → Send Intent</string>
+    <string name="integration_example_macrodroid_path">Действия → + → Send Intent</string>
+    <string name="integration_field_action">Action</string>
+    <string name="integration_field_extra">Extra</string>
+    <string name="integration_field_package">Package</string>
+    <string name="integration_field_target">Target</string>
+    <string name="integration_target_tasker">Broadcast Receiver</string>
+    <string name="integration_target_macrodroid">Broadcast</string>
+
+    <string name="integration_results_title">Результаты</string>
+    <string name="integration_results_hint">adb am broadcast печатает код и данные результата каждой команды:</string>
+    <string name="integration_result_ok">Выполнено. В данных новое состояние, например ok:running.</string>
+    <string name="integration_result_bad_request">Неизвестная команда или неверный id профиля (bad_command, bad_profile_id).</string>
+    <string name="integration_result_daemon_error">Демон отказал или не смог выполнить команду (rpc:&lt;код&gt; или transport).</string>
+    <string name="integration_result_unavailable">Нет root-доступа, не установлен модуль или демон не запущен.</string>
+    <plurals name="integration_result_timeout">
+        <item quantity="one">Нет ответа за %1$d секунду. Проверьте состояние в приложении.</item>
+        <item quantity="few">Нет ответа за %1$d секунды. Проверьте состояние в приложении.</item>
+        <item quantity="many">Нет ответа за %1$d секунд. Проверьте состояние в приложении.</item>
+        <item quantity="other">Нет ответа за %1$d секунды. Проверьте состояние в приложении.</item>
+    </plurals>
+    <string name="integration_result_none">Нет результата: API выключен или секрет неверный.</string>
+
+    <string name="integration_tile_title">Плитка быстрых настроек</string>
+    <string name="integration_tile_hint">Плитка показывает, включён ли прокси, и переключает его. На заблокированном телефоне она может включить прокси; чтобы выключить, нужно сначала разблокировать телефон.</string>
+    <string name="integration_tile_add">Добавить плитку</string>
+    <string name="integration_tile_manual">Откройте быстрые настройки, нажмите кнопку изменения и перетащите плитку Satsuma на нужное место.</string>
+    <string name="integration_tile_running">Включён</string>
+    <string name="integration_tile_starting">Запускается</string>
+    <string name="integration_tile_restarting">Перезапускается</string>
+    <string name="integration_tile_paused">Пауза в доверенном Wi-Fi</string>
+    <string name="integration_tile_failsafe">Аварийный режим: ядро остановилось</string>
+    <string name="integration_tile_stopping">Останавливается</string>
+    <string name="integration_tile_stopped">Выключен</string>
+    <string name="integration_tile_unavailable">Недоступен</string>
+
+    <string name="integration_message_save_failed">Не удалось сохранить изменение.</string>
+    <string name="integration_message_secret_regenerated">Создан новый секрет. Впишите его в свои автоматизации.</string>
+    <string name="integration_message_secret_copied">Секрет скопирован.</string>
+    <string name="integration_message_tile_added">Плитка добавлена.</string>
+    <string name="integration_message_tile_already_added">Плитка уже есть в быстрых настройках.</string>
+    <string name="integration_message_tile_not_added">Плитка не добавлена.</string>
+    <string name="integration_message_tile_add_failed">Android не показал запрос на добавление плитки.</string>
+</resources>

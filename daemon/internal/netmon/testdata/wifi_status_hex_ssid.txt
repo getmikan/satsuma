@@ -1,0 +1,5 @@
+Wifi is enabled
+Wifi scanning is only available when wifi is enabled
+==== Primary ClientModeManager instance ====
+Wifi is connected to c3a96c6966ff
+WifiInfo: SSID: c3a96c6966ff, BSSID: 10:7b:44:9a:00:01, MAC: 2a:4f:91:0c:33:e1, IP: /10.0.0.7, Security type: 2, Supplicant state: COMPLETED, Wi-Fi standard: 11ac, RSSI: -55, Link speed: 390Mbps, Frequency: 5200MHz, Net ID: 4, IsPrimary: 1

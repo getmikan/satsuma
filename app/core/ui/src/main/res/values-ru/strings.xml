@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_retry">Повторить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_back">Назад</string>
+
+    <string name="state_loading">Загрузка</string>
+    <string name="error_title">Что-то пошло не так</string>
+
+    <string name="connection_connecting">Подключение к satsumad…</string>
+    <string name="connection_no_root_title">Нужен root-доступ</string>
+    <string name="connection_no_root_body">Satsuma запускает прокси от root. Разрешите Satsuma в root-менеджере (KernelSU, KernelSU Next, APatch или Magisk) и повторите.</string>
+    <string name="connection_module_missing_title">Модуль Satsuma не установлен</string>
+    <string name="connection_module_missing_body">Установите модуль Satsuma в root-менеджере и перезагрузите устройство.</string>
+    <string name="connection_daemon_down_title">satsumad не запущен</string>
+    <string name="connection_daemon_down_body">Модуль установлен, но его демон не отвечает. Перезагрузите устройство или проверьте модуль в root-менеджере.</string>
+    <string name="connection_failed_title">Не удалось подключиться к satsumad</string>
+    <string name="connection_failed_body">Рукопожатие с демоном не прошло. Причина ниже.</string>
+
+    <string name="error_unavailable">satsumad недоступен</string>
+    <string name="error_daemon_unreachable">satsumad не отвечает</string>
+    <string name="error_busy">satsumad занят другим изменением. Повторите чуть позже.</string>
+    <string name="error_conflict">Настройки одновременно изменили в другом месте. Повторите.</string>
+    <string name="error_invalid_state">Сейчас это невозможно: %1$s</string>
+    <string name="error_invalid_params">Демон отклонил значение: %1$s</string>
+    <string name="error_config_invalid">Профиль не прошёл проверку Citrus</string>
+    <string name="error_not_found">Этого профиля больше нет в satsumad.</string>
+    <string name="error_unsupported">Ядро системы этого не поддерживает: %1$s</string>
+    <string name="error_citrus_unavailable">Ядро Citrus не запущено</string>
+    <string name="error_daemon">Ошибка satsumad %1$d: %2$s</string>
+    <string name="error_citrus">Citrus ответил %1$d: %2$s</string>
+    <string name="error_citrus_unreachable">Ядро Citrus не отвечает</string>
+    <string name="error_download_http">Сервер подписки ответил HTTP %1$d</string>
+    <string name="error_profile_too_large">Профиль больше 8 МиБ</string>
+    <string name="error_download_empty">Подписка пустая</string>
+    <string name="error_download_failed">Не удалось скачать подписку. Проверьте сеть.</string>
+    <string name="error_overrides_unsupported">Правила этого профиля записаны так, что свои правила в них не добавить</string>
+    <string name="error_file_too_large">Файл больше 8 МиБ</string>
+    <string name="error_file_unreadable">Не удалось прочитать файл</string>
+
+    <string name="format_speed">%1$s/с</string>
+    <string name="format_delay">%1$d мс</string>
+
+    <string name="delay_failed">Таймаут</string>
+</resources>

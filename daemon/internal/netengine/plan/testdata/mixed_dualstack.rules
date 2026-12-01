@@ -1,0 +1,99 @@
+# iptables-restore --noflush -w 5
+*mangle
+:SATSUMA_ROUTE_OUT - [0:0]
+-A SATSUMA_ROUTE_OUT -m owner --uid-owner 0 --gid-owner 3005 -j RETURN
+-A SATSUMA_ROUTE_OUT -p tcp -m tcp --dport 53 -j MARK --or-mark 0x2000000
+-A SATSUMA_ROUTE_OUT -p tcp -m tcp --dport 53 -j RETURN
+-A SATSUMA_ROUTE_OUT -p udp -m udp --dport 53 -j MARK --or-mark 0x2000000
+-I OUTPUT 1 -j SATSUMA_ROUTE_OUT
+COMMIT
+*nat
+:SATSUMA_NAT_OUT - [0:0]
+-A SATSUMA_NAT_OUT -m owner --uid-owner 0 --gid-owner 3005 -j RETURN
+-A SATSUMA_NAT_OUT -p tcp -m tcp --dport 53 -m mark --mark 0x2000000/0x2000000 -j DNAT --to-destination 127.0.0.1:953
+-A SATSUMA_NAT_OUT -p udp -m udp --dport 53 -m mark --mark 0x2000000/0x2000000 -j DNAT --to-destination 127.0.0.1:953
+-A SATSUMA_NAT_OUT -m addrtype --dst-type LOCAL -j RETURN
+-A SATSUMA_NAT_OUT -d 100.72.4.9/32 -j RETURN
+-A SATSUMA_NAT_OUT -d 192.168.1.23/32 -j RETURN
+-A SATSUMA_NAT_OUT -d 0.0.0.0/8 -j RETURN
+-A SATSUMA_NAT_OUT -d 10.0.0.0/8 -j RETURN
+-A SATSUMA_NAT_OUT -d 100.64.0.0/10 -j RETURN
+-A SATSUMA_NAT_OUT -d 127.0.0.0/8 -j RETURN
+-A SATSUMA_NAT_OUT -d 169.254.0.0/16 -j RETURN
+-A SATSUMA_NAT_OUT -d 172.16.0.0/12 -j RETURN
+-A SATSUMA_NAT_OUT -d 192.0.0.0/24 -j RETURN
+-A SATSUMA_NAT_OUT -d 192.168.0.0/16 -j RETURN
+-A SATSUMA_NAT_OUT -d 224.0.0.0/4 -j RETURN
+-A SATSUMA_NAT_OUT -d 240.0.0.0/4 -j RETURN
+-A SATSUMA_NAT_OUT -d 192.168.43.0/24 -j RETURN
+-A SATSUMA_NAT_OUT -p tcp -m owner --uid-owner 10000-99999 -j REDIRECT --to-ports 955
+-A SATSUMA_NAT_OUT -p tcp -m owner --uid-owner 1010000-1099999 -j REDIRECT --to-ports 955
+-I OUTPUT 1 -j SATSUMA_NAT_OUT
+COMMIT
+*filter
+:SATSUMA_FILTER_IN - [0:0]
+-A SATSUMA_FILTER_IN -i lo -p tcp -m tcp --dport 953 -j RETURN
+-A SATSUMA_FILTER_IN -i lo -p tcp -m tcp --dport 954 -j RETURN
+-A SATSUMA_FILTER_IN -i lo -p tcp -m tcp --dport 955 -j RETURN
+-A SATSUMA_FILTER_IN -i lo -p udp -m udp --dport 953 -j RETURN
+-A SATSUMA_FILTER_IN -i lo -p udp -m udp --dport 954 -j RETURN
+-A SATSUMA_FILTER_IN -i lo -p udp -m udp --dport 955 -j RETURN
+-A SATSUMA_FILTER_IN -p tcp -m tcp --dport 953 -j DROP
+-A SATSUMA_FILTER_IN -p tcp -m tcp --dport 954 -j DROP
+-A SATSUMA_FILTER_IN -p tcp -m tcp --dport 955 -j DROP
+-A SATSUMA_FILTER_IN -p udp -m udp --dport 953 -j DROP
+-A SATSUMA_FILTER_IN -p udp -m udp --dport 954 -j DROP
+-A SATSUMA_FILTER_IN -p udp -m udp --dport 955 -j DROP
+-I INPUT 1 -j SATSUMA_FILTER_IN
+COMMIT
+# ip6tables-restore --noflush -w 5
+*mangle
+:SATSUMA_ROUTE_OUT - [0:0]
+-A SATSUMA_ROUTE_OUT -m owner --uid-owner 0 --gid-owner 3005 -j RETURN
+-A SATSUMA_ROUTE_OUT -p tcp -m tcp --dport 53 -j MARK --or-mark 0x2000000
+-A SATSUMA_ROUTE_OUT -p tcp -m tcp --dport 53 -j RETURN
+-A SATSUMA_ROUTE_OUT -p udp -m udp --dport 53 -j MARK --or-mark 0x2000000
+-I OUTPUT 1 -j SATSUMA_ROUTE_OUT
+COMMIT
+*nat
+:SATSUMA_NAT_OUT - [0:0]
+-A SATSUMA_NAT_OUT -m owner --uid-owner 0 --gid-owner 3005 -j RETURN
+-A SATSUMA_NAT_OUT -p tcp -m tcp --dport 53 -m mark --mark 0x2000000/0x2000000 -j DNAT --to-destination [::1]:953
+-A SATSUMA_NAT_OUT -p udp -m udp --dport 53 -m mark --mark 0x2000000/0x2000000 -j DNAT --to-destination [::1]:953
+-A SATSUMA_NAT_OUT -m addrtype --dst-type LOCAL -j RETURN
+-A SATSUMA_NAT_OUT -d 2001:db8:1::23/128 -j RETURN
+-A SATSUMA_NAT_OUT -d ::/128 -j RETURN
+-A SATSUMA_NAT_OUT -d ::1/128 -j RETURN
+-A SATSUMA_NAT_OUT -d fc00::/7 -j RETURN
+-A SATSUMA_NAT_OUT -d fe80::/10 -j RETURN
+-A SATSUMA_NAT_OUT -d ff00::/8 -j RETURN
+-A SATSUMA_NAT_OUT -d fd00:43::/64 -j RETURN
+-A SATSUMA_NAT_OUT -p tcp -m owner --uid-owner 10000-99999 -j REDIRECT --to-ports 955
+-A SATSUMA_NAT_OUT -p tcp -m owner --uid-owner 1010000-1099999 -j REDIRECT --to-ports 955
+-I OUTPUT 1 -j SATSUMA_NAT_OUT
+COMMIT
+*filter
+:SATSUMA_FILTER_IN - [0:0]
+-A SATSUMA_FILTER_IN -i lo -p tcp -m tcp --dport 953 -j RETURN
+-A SATSUMA_FILTER_IN -i lo -p tcp -m tcp --dport 954 -j RETURN
+-A SATSUMA_FILTER_IN -i lo -p tcp -m tcp --dport 955 -j RETURN
+-A SATSUMA_FILTER_IN -i lo -p udp -m udp --dport 953 -j RETURN
+-A SATSUMA_FILTER_IN -i lo -p udp -m udp --dport 954 -j RETURN
+-A SATSUMA_FILTER_IN -i lo -p udp -m udp --dport 955 -j RETURN
+-A SATSUMA_FILTER_IN -p tcp -m tcp --dport 953 -j DROP
+-A SATSUMA_FILTER_IN -p tcp -m tcp --dport 954 -j DROP
+-A SATSUMA_FILTER_IN -p tcp -m tcp --dport 955 -j DROP
+-A SATSUMA_FILTER_IN -p udp -m udp --dport 953 -j DROP
+-A SATSUMA_FILTER_IN -p udp -m udp --dport 954 -j DROP
+-A SATSUMA_FILTER_IN -p udp -m udp --dport 955 -j DROP
+-I INPUT 1 -j SATSUMA_FILTER_IN
+COMMIT
+# policy routing
+ip -4 rule add pref 7998 fwmark 0x2000000/0x2000000 lookup 2025
+ip -6 rule add pref 7998 fwmark 0x2000000/0x2000000 lookup 2025
+ip -4 rule add pref 8000 iif wlan1 goto 9010
+ip -6 rule add pref 8001 iif wlan1 goto 9010
+ip -4 rule add pref 8002 to 192.168.43.0/24 goto 9010
+ip -6 rule add pref 8003 to fd00:43::/64 goto 9010
+ip -4 route add local 0.0.0.0/0 dev lo table 2025
+ip -6 route add local ::/0 dev lo table 2025

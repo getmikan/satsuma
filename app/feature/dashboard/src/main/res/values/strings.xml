@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dashboard_title">Overview</string>
+    <string name="dashboard_start">Start the proxy</string>
+    <string name="dashboard_stop">Stop the proxy</string>
+    <string name="dashboard_state_stopped">Stopped</string>
+    <string name="dashboard_state_starting">Starting</string>
+    <string name="dashboard_state_running">Running</string>
+    <string name="dashboard_state_restarting">Restarting</string>
+    <string name="dashboard_state_paused">Paused</string>
+    <string name="dashboard_state_failsafe">Fail-safe</string>
+    <string name="dashboard_state_stopping">Stopping</string>
+    <string name="dashboard_mode">Mode %1$s</string>
+    <string name="dashboard_mode_effective">Mode %1$s, applied as %2$s</string>
+    <string name="dashboard_since">Since %1$s</string>
+    <string name="dashboard_profile">Profile: %1$s</string>
+    <string name="dashboard_no_profile">No active profile. Pick one on the Profiles tab.</string>
+    <string name="dashboard_reason">Reason: %1$s</string>
+    <string name="dashboard_flush_dns">Flush DNS</string>
+    <string name="dashboard_close_connections">Close connections</string>
+    <string name="dashboard_restart">Restart</string>
+    <string name="dashboard_dns_flushed">DNS cache flushed</string>
+    <string name="dashboard_connections_closed">Connections closed</string>
+    <string name="dashboard_traffic">Traffic</string>
+    <string name="dashboard_core_stopped">The core is not running</string>
+    <string name="dashboard_upload">Upload</string>
+    <string name="dashboard_download">Download</string>
+    <string name="dashboard_traffic_chart">Speed over the last minute, upload %1$s, download %2$s</string>
+    <string name="dashboard_totals">Total: up %1$s, down %2$s</string>
+    <string name="dashboard_memory">Core memory %1$s</string>
+    <string name="dashboard_memory_limited">Core memory %1$s of %2$s</string>
+    <string name="dashboard_lock">Anti-Leak Lock</string>
+    <string name="dashboard_lock_off">Off</string>
+    <string name="dashboard_lock_active">Active</string>
+    <string name="dashboard_lock_inactive">Not in the kernel</string>
+    <string name="dashboard_lock_trusted_home">Trusted home Wi-Fi</string>
+    <string name="dashboard_core">Core</string>
+    <string name="dashboard_version_unknown">not started yet</string>
+    <string name="dashboard_core_version">Citrus %1$s (%2$s)</string>
+    <string name="dashboard_daemon_version">satsumad %1$s</string>
+    <string name="dashboard_backend">Packet filter: %1$s, kernel %2$s</string>
+    <string name="dashboard_backend_nftables">nftables</string>
+    <string name="dashboard_backend_iptables">iptables</string>
+    <string name="dashboard_backend_none">none</string>
+    <string name="dashboard_restarts">Automatic restarts: %1$d</string>
+    <string name="dashboard_last_exit">Last exit: %1$s</string>
+    <plurals name="dashboard_locked_apps">
+        <item quantity="one">%1$d app locked</item>
+        <item quantity="other">%1$d apps locked</item>
+    </plurals>
+    <plurals name="dashboard_locked_missing">
+        <item quantity="one">%1$d of them is not installed</item>
+        <item quantity="other">%1$d of them are not installed</item>
+    </plurals>
+    <plurals name="dashboard_blocked">
+        <item quantity="one">Blocked %1$d packet (%2$s)</item>
+        <item quantity="other">Blocked %1$d packets (%2$s)</item>
+    </plurals>
+</resources>

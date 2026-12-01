@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dashboard_title">Обзор</string>
+    <string name="dashboard_start">Запустить прокси</string>
+    <string name="dashboard_stop">Остановить прокси</string>
+    <string name="dashboard_state_stopped">Остановлен</string>
+    <string name="dashboard_state_starting">Запускается</string>
+    <string name="dashboard_state_running">Работает</string>
+    <string name="dashboard_state_restarting">Перезапускается</string>
+    <string name="dashboard_state_paused">На паузе</string>
+    <string name="dashboard_state_failsafe">Аварийный режим</string>
+    <string name="dashboard_state_stopping">Останавливается</string>
+    <string name="dashboard_mode">Режим %1$s</string>
+    <string name="dashboard_mode_effective">Режим %1$s, работает как %2$s</string>
+    <string name="dashboard_since">С %1$s</string>
+    <string name="dashboard_profile">Профиль: %1$s</string>
+    <string name="dashboard_no_profile">Нет активного профиля. Выберите его на вкладке «Профили».</string>
+    <string name="dashboard_reason">Причина: %1$s</string>
+    <string name="dashboard_flush_dns">Сбросить DNS</string>
+    <string name="dashboard_close_connections">Закрыть соединения</string>
+    <string name="dashboard_restart">Перезапустить</string>
+    <string name="dashboard_dns_flushed">Кэш DNS сброшен</string>
+    <string name="dashboard_connections_closed">Соединения закрыты</string>
+    <string name="dashboard_traffic">Трафик</string>
+    <string name="dashboard_core_stopped">Ядро не запущено</string>
+    <string name="dashboard_upload">Отдача</string>
+    <string name="dashboard_download">Загрузка</string>
+    <string name="dashboard_traffic_chart">Скорость за последнюю минуту, отдача %1$s, загрузка %2$s</string>
+    <string name="dashboard_totals">Всего: отдано %1$s, получено %2$s</string>
+    <string name="dashboard_memory">Память ядра %1$s</string>
+    <string name="dashboard_memory_limited">Память ядра %1$s из %2$s</string>
+    <string name="dashboard_lock">Anti-Leak Lock</string>
+    <string name="dashboard_lock_off">Выключен</string>
+    <string name="dashboard_lock_active">Действует</string>
+    <string name="dashboard_lock_inactive">Нет в ядре</string>
+    <string name="dashboard_lock_trusted_home">Доверенный домашний Wi-Fi</string>
+    <string name="dashboard_core">Ядро</string>
+    <string name="dashboard_version_unknown">ещё не запускалось</string>
+    <string name="dashboard_core_version">Citrus %1$s (%2$s)</string>
+    <string name="dashboard_daemon_version">satsumad %1$s</string>
+    <string name="dashboard_backend">Фильтр пакетов: %1$s, ядро %2$s</string>
+    <string name="dashboard_backend_nftables">nftables</string>
+    <string name="dashboard_backend_iptables">iptables</string>
+    <string name="dashboard_backend_none">нет</string>
+    <string name="dashboard_restarts">Автоперезапусков: %1$d</string>
+    <string name="dashboard_last_exit">Последний выход: %1$s</string>
+    <plurals name="dashboard_locked_apps">
+        <item quantity="one">Под замком %1$d приложение</item>
+        <item quantity="few">Под замком %1$d приложения</item>
+        <item quantity="many">Под замком %1$d приложений</item>
+        <item quantity="other">Под замком %1$d приложения</item>
+    </plurals>
+    <plurals name="dashboard_locked_missing">
+        <item quantity="one">Из них %1$d не установлено</item>
+        <item quantity="few">Из них %1$d не установлены</item>
+        <item quantity="many">Из них %1$d не установлено</item>
+        <item quantity="other">Из них %1$d не установлено</item>
+    </plurals>
+    <plurals name="dashboard_blocked">
+        <item quantity="one">Заблокирован %1$d пакет (%2$s)</item>
+        <item quantity="few">Заблокировано %1$d пакета (%2$s)</item>
+        <item quantity="many">Заблокировано %1$d пакетов (%2$s)</item>
+        <item quantity="other">Заблокировано %1$d пакета (%2$s)</item>
+    </plurals>
+</resources>

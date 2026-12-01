@@ -1,0 +1,12 @@
+{
+  "jsonrpc": "2.0",
+  "id": 43,
+  "error": {
+    "code": -32010,
+    "message": "conflict",
+    "data": {
+      "reason": "settings revision is stale",
+      "revision": 8
+    }
+  }
+}

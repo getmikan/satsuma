@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="proxies_title">Прокси</string>
+    <string name="proxies_search">Поиск групп и узлов</string>
+    <string name="proxies_core_stopped_title">Ядро не запущено</string>
+    <string name="proxies_core_stopped_body">Запустите прокси на вкладке «Обзор», чтобы увидеть группы и узлы.</string>
+    <string name="proxies_empty_title">Ничего не найдено</string>
+    <string name="proxies_empty_body">Ни группа, ни узел не подходят под поиск.</string>
+    <string name="proxies_mode">Режим туннеля</string>
+    <string name="proxies_mode_rule">По правилам</string>
+    <string name="proxies_mode_global">Всё через GLOBAL</string>
+    <string name="proxies_mode_direct">Всё напрямую</string>
+    <string name="proxies_sort">Порядок узлов</string>
+    <string name="proxies_sort_profile">Как в профиле</string>
+    <string name="proxies_sort_delay">По задержке</string>
+    <string name="proxies_sort_name">По имени</string>
+    <string name="proxies_providers">Провайдеры</string>
+    <string name="proxies_providers_none">В этом профиле нет провайдеров, которые можно обновить.</string>
+    <string name="proxies_provider_update">Обновить</string>
+    <string name="proxies_provider_check">Проверить</string>
+    <string name="proxies_provider_updated">Провайдер обновлён</string>
+    <string name="proxies_provider_checked">Проверка задержек запущена</string>
+    <string name="proxies_provider_quota">%1$s, израсходовано %2$s из %3$s</string>
+    <string name="proxies_now">Сейчас: %1$s</string>
+    <string name="proxies_test">Проверить задержки %1$s</string>
+    <string name="proxies_expand">Показать узлы</string>
+    <string name="proxies_collapse">Скрыть узлы</string>
+    <string name="proxies_kind_selector">Выбор</string>
+    <string name="proxies_kind_url_test">Самый быстрый</string>
+    <string name="proxies_kind_fallback">Резервный</string>
+    <string name="proxies_kind_load_balance">Балансировка</string>
+    <string name="proxies_kind_chain">Цепочка</string>
+    <string name="proxies_hop">%1$d. %2$s</string>
+    <string name="proxies_chain_alive">Все звенья отвечают</string>
+    <string name="proxies_chain_down">Цепочка разорвана: %1$s</string>
+    <string name="proxies_chain_unchecked">Ещё не проверялась</string>
+    <plurals name="proxies_provider_count">
+        <item quantity="one">%1$d прокси</item>
+        <item quantity="few">%1$d прокси</item>
+        <item quantity="many">%1$d прокси</item>
+        <item quantity="other">%1$d прокси</item>
+    </plurals>
+</resources>

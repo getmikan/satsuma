@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_title">Apps</string>
+    <string name="apps_tab_split">Split tunneling</string>
+    <string name="apps_tab_lock">Anti-Leak Lock</string>
+    <string name="apps_split_all">All</string>
+    <string name="apps_split_include">Only chosen</string>
+    <string name="apps_split_exclude">All but chosen</string>
+    <string name="apps_split_all_hint">Every app goes through the proxy. Pick a mode above to choose apps.</string>
+    <string name="apps_split_include_hint">Only the apps you check go through the proxy.</string>
+    <string name="apps_split_exclude_hint">Every app goes through the proxy except the ones you check.</string>
+    <string name="apps_split_app">Route %1$s by the proxy rules</string>
+    <string name="apps_lock_enabled">Anti-Leak Lock</string>
+    <string name="apps_lock_summary">A locked app reaches the network only through the proxy, even while the proxy is stopped or restarting.</string>
+    <string name="apps_lock_home_hint">Home: a locked app may use your trusted home Wi-Fi directly, when both its name and access point match. A nearby access point can imitate a trusted network with the same name and address, so Home lowers protection for convenience. Cellular data is never trusted.</string>
+    <string name="apps_lock_private_dns_warning">Private DNS is set to a provider hostname. In this mode Android sends every lookup to that provider over port 853, past the proxy, locked apps included. To keep lookups in the proxy, set Private DNS to Automatic or Off.</string>
+    <string name="apps_lock_home_short">Home</string>
+    <string name="apps_lock_app">Lock %1$s</string>
+    <string name="apps_trusted_title">Trusted home Wi-Fi</string>
+    <string name="apps_trusted_none">No trusted networks yet</string>
+    <string name="apps_trusted_list">Trusted: %1$s</string>
+    <string name="apps_search">Search apps</string>
+    <string name="apps_show_system">System</string>
+    <string name="apps_empty_title">No apps match</string>
+    <string name="apps_empty_body">Change the search or show system apps.</string>
+    <string name="apps_user_personal">Personal</string>
+    <string name="apps_user_profile">Work profile</string>
+    <string name="apps_user_other">User %1$d</string>
+    <plurals name="apps_section">
+        <item quantity="one">%1$s: %2$d app</item>
+        <item quantity="other">%1$s: %2$d apps</item>
+    </plurals>
+</resources>

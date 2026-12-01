@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="integration_title">Integrations</string>
+
+    <string name="integration_api_title">Intent API</string>
+    <string name="integration_api_hint">Tasker, MacroDroid and adb can start and stop the proxy with a command and a secret. Off by default.</string>
+    <string name="integration_api_switch">Accept commands from other apps</string>
+    <string name="integration_api_switch_summary">While this is on, any app on this phone can find the command receiver. Commands without the right secret are ignored.</string>
+
+    <string name="integration_secret_title">Secret</string>
+    <string name="integration_secret_hint">Every automation sends it with each command. Anyone who knows it can turn the proxy off.</string>
+    <string name="integration_secret_show">Show secret</string>
+    <string name="integration_secret_hide">Hide secret</string>
+    <string name="integration_secret_copy">Copy secret</string>
+    <string name="integration_secret_regenerate">Create a new secret</string>
+    <string name="integration_secret_regenerate_title">Create a new secret?</string>
+    <string name="integration_secret_regenerate_text">Automations that send the current secret stop working until you put the new one in them.</string>
+    <string name="integration_secret_regenerate_confirm">Create</string>
+    <string name="integration_secret_clip_label">Satsuma secret</string>
+    <string name="integration_secret_token">&lt;secret&gt;</string>
+
+    <string name="integration_commands_title">Commands</string>
+    <string name="integration_commands_hint">The command goes in the %1$s extra, the secret in the %2$s extra.</string>
+    <string name="integration_command_start">Start the proxy.</string>
+    <string name="integration_command_stop">Stop the proxy.</string>
+    <string name="integration_command_toggle">Stop the proxy if it is on (paused and fail-safe count as on), otherwise start it.</string>
+    <string name="integration_command_restart">Restart the proxy.</string>
+    <string name="integration_command_activate_profile">Switch to another profile; its id goes in the %1$s extra.</string>
+
+    <string name="integration_examples_title">Examples</string>
+    <string name="integration_examples_hint">Android delivers the command to Satsuma only when the package is set, so always fill it in.</string>
+    <string name="integration_example_adb" translatable="false">adb</string>
+    <string name="integration_example_tasker" translatable="false">Tasker</string>
+    <string name="integration_example_tasker_path">Task → + → System → Send Intent</string>
+    <string name="integration_example_macrodroid" translatable="false">MacroDroid</string>
+    <string name="integration_example_macrodroid_path">Actions → + → Send Intent</string>
+    <string name="integration_field_action">Action</string>
+    <string name="integration_field_extra">Extra</string>
+    <string name="integration_field_package">Package</string>
+    <string name="integration_field_target">Target</string>
+    <string name="integration_target_tasker">Broadcast Receiver</string>
+    <string name="integration_target_macrodroid">Broadcast</string>
+
+    <string name="integration_results_title">Results</string>
+    <string name="integration_results_hint">adb am broadcast prints a result code and data for every command:</string>
+    <string name="integration_result_ok" tools:ignore="Typos">Done. The data is the new state, for example ok:running.</string>
+    <string name="integration_result_bad_request">Unknown command or invalid profile id (bad_command, bad_profile_id).</string>
+    <string name="integration_result_daemon_error">The daemon refused or failed (rpc:&lt;code&gt; or transport).</string>
+    <string name="integration_result_unavailable">No root access, no module, or the daemon is not running.</string>
+    <plurals name="integration_result_timeout">
+        <item quantity="one">No answer within %1$d second. Check the state in the app.</item>
+        <item quantity="other">No answer within %1$d seconds. Check the state in the app.</item>
+    </plurals>
+    <string name="integration_result_none">No result: the API is off or the secret is wrong.</string>
+
+    <string name="integration_tile_title">Quick Settings tile</string>
+    <string name="integration_tile_hint">The tile shows whether the proxy is on and switches it. On a locked phone it can turn the proxy on; turning it off asks you to unlock first.</string>
+    <string name="integration_tile_add">Add tile</string>
+    <string name="integration_tile_manual">Open Quick Settings, tap the edit button and drag the Satsuma tile into place.</string>
+    <string name="integration_tile_label" translatable="false">Satsuma</string>
+    <string name="integration_tile_running">On</string>
+    <string name="integration_tile_starting">Starting</string>
+    <string name="integration_tile_restarting">Restarting</string>
+    <string name="integration_tile_paused">Paused on trusted Wi-Fi</string>
+    <string name="integration_tile_failsafe">Fail-safe: the core stopped</string>
+    <string name="integration_tile_stopping">Stopping</string>
+    <string name="integration_tile_stopped">Off</string>
+    <string name="integration_tile_unavailable">Not available</string>
+
+    <string name="integration_message_save_failed">Could not save the change.</string>
+    <string name="integration_message_secret_regenerated">New secret created. Put it in your automations.</string>
+    <string name="integration_message_secret_copied">Secret copied.</string>
+    <string name="integration_message_tile_added">Tile added.</string>
+    <string name="integration_message_tile_already_added">The tile is already in Quick Settings.</string>
+    <string name="integration_message_tile_not_added">The tile was not added.</string>
+    <string name="integration_message_tile_add_failed">Android did not show the request to add the tile.</string>
+</resources>

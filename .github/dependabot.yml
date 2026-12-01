@@ -1,0 +1,20 @@
+# Weekly bumps for the pinned action SHAs, the daemon's Go modules, the app's Gradle
+# version catalog and wrapper, and the WebUI's npm packages.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: gomod
+    directory: /daemon
+    schedule:
+      interval: weekly
+  - package-ecosystem: gradle
+    directory: /app
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /module/webroot
+    schedule:
+      interval: weekly

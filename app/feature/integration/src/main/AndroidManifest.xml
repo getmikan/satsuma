@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+
+        <service
+            android:name="org.getmikan.satsuma.feature.integration.tile.SatsumaTileService"
+            android:exported="true"
+            android:icon="@drawable/integration_tile_icon"
+            android:label="@string/integration_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <!--
+            Intent API for Tasker, MacroDroid and adb. Disabled until the user turns it on in the
+            app (ControlApiSwitch). It has to be exported without a permission because automation
+            apps cannot hold one of ours; every command needs the 256-bit secret instead.
+        -->
+        <receiver
+            android:name="org.getmikan.satsuma.feature.integration.control.ControlReceiver"
+            android:enabled="false"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="org.getmikan.satsuma.action.CONTROL" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

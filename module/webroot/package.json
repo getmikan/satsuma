@@ -1,0 +1,13 @@
+{
+  "name": "satsuma-webui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KernelSU WebUI of the Satsuma module",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "build": "tsc -p ."
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="proxies_title">Proxies</string>
+    <string name="proxies_search">Search groups and nodes</string>
+    <string name="proxies_core_stopped_title">The core is not running</string>
+    <string name="proxies_core_stopped_body">Start the proxy on the Overview tab to see its groups and nodes.</string>
+    <string name="proxies_empty_title">Nothing found</string>
+    <string name="proxies_empty_body">No group or node matches the search.</string>
+    <string name="proxies_mode">Tunnel mode</string>
+    <string name="proxies_mode_rule">By rules</string>
+    <string name="proxies_mode_global">Everything through GLOBAL</string>
+    <string name="proxies_mode_direct">Everything direct</string>
+    <string name="proxies_sort">Node order</string>
+    <string name="proxies_sort_profile">As in the profile</string>
+    <string name="proxies_sort_delay">By delay</string>
+    <string name="proxies_sort_name">By name</string>
+    <string name="proxies_providers">Providers</string>
+    <string name="proxies_providers_none">This profile has no providers that can be updated.</string>
+    <string name="proxies_provider_update">Update</string>
+    <string name="proxies_provider_check">Check</string>
+    <string name="proxies_provider_updated">Provider updated</string>
+    <string name="proxies_provider_checked">Delay check started</string>
+    <string name="proxies_provider_quota">%1$s, used %2$s of %3$s</string>
+    <string name="proxies_now">Now: %1$s</string>
+    <string name="proxies_test">Test the delays of %1$s</string>
+    <string name="proxies_expand">Show the nodes</string>
+    <string name="proxies_collapse">Hide the nodes</string>
+    <string name="proxies_kind_selector">Selector</string>
+    <string name="proxies_kind_url_test">Fastest</string>
+    <string name="proxies_kind_fallback">Fallback</string>
+    <string name="proxies_kind_load_balance">Load balance</string>
+    <string name="proxies_kind_chain">Chain</string>
+    <string name="proxies_hop">%1$d. %2$s</string>
+    <string name="proxies_chain_alive">Every hop answers</string>
+    <string name="proxies_chain_down">The chain is broken: %1$s</string>
+    <string name="proxies_chain_unchecked">Not checked yet</string>
+    <plurals name="proxies_provider_count">
+        <item quantity="one">%1$d proxy</item>
+        <item quantity="other">%1$d proxies</item>
+    </plurals>
+</resources>

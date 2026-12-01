@@ -1,0 +1,32 @@
+# iptables-restore --noflush -w 5
+*filter
+:SATSUMA_GUARD - [0:0]
+:SATSUMA_GUARD_LOCKED - [0:0]
+-A SATSUMA_GUARD -m owner --uid-owner 10123 -j SATSUMA_GUARD_LOCKED
+-A SATSUMA_GUARD -m owner --uid-owner 10245 -j SATSUMA_GUARD_LOCKED
+-A SATSUMA_GUARD -m owner --uid-owner 1010245 -j SATSUMA_GUARD_LOCKED
+-A SATSUMA_GUARD_LOCKED -o lo -j RETURN
+-A SATSUMA_GUARD_LOCKED -o satsuma0 -j RETURN
+-A SATSUMA_GUARD_LOCKED -m mark --mark 0x1000000/0x1000000 -j RETURN
+-A SATSUMA_GUARD_LOCKED -m addrtype --dst-type LOCAL -j RETURN
+-A SATSUMA_GUARD_LOCKED -o wlan0 -m owner --uid-owner 10245 -j RETURN
+-A SATSUMA_GUARD_LOCKED -p tcp -j REJECT --reject-with tcp-reset
+-A SATSUMA_GUARD_LOCKED -j REJECT --reject-with icmp-admin-prohibited
+-I OUTPUT 1 -j SATSUMA_GUARD
+COMMIT
+# ip6tables-restore --noflush -w 5
+*filter
+:SATSUMA_GUARD - [0:0]
+:SATSUMA_GUARD_LOCKED - [0:0]
+-A SATSUMA_GUARD -m owner --uid-owner 10123 -j SATSUMA_GUARD_LOCKED
+-A SATSUMA_GUARD -m owner --uid-owner 10245 -j SATSUMA_GUARD_LOCKED
+-A SATSUMA_GUARD -m owner --uid-owner 1010245 -j SATSUMA_GUARD_LOCKED
+-A SATSUMA_GUARD_LOCKED -o lo -j RETURN
+-A SATSUMA_GUARD_LOCKED -o satsuma0 -j RETURN
+-A SATSUMA_GUARD_LOCKED -m mark --mark 0x1000000/0x1000000 -j RETURN
+-A SATSUMA_GUARD_LOCKED -m addrtype --dst-type LOCAL -j RETURN
+-A SATSUMA_GUARD_LOCKED -o wlan0 -m owner --uid-owner 10245 -j RETURN
+-A SATSUMA_GUARD_LOCKED -p tcp -j REJECT --reject-with tcp-reset
+-A SATSUMA_GUARD_LOCKED -j REJECT --reject-with icmp6-adm-prohibited
+-I OUTPUT 1 -j SATSUMA_GUARD
+COMMIT

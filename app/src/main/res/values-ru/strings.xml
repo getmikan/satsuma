@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_dashboard">Обзор</string>
+    <string name="nav_proxies">Прокси</string>
+    <string name="nav_profiles">Профили</string>
+    <string name="nav_apps">Приложения</string>
+    <string name="nav_telemetry">Телеметрия</string>
+    <string name="nav_settings">Настройки</string>
+</resources>

@@ -1,0 +1,113 @@
+allow-lan: true
+bind-address: "*"
+mode: rule
+log-level: info
+ipv6: true
+external-controller: 127.0.0.1:957
+external-ui: ui/zashboard
+tun:
+  endpoint-independent-nat: true
+  udp-timeout: 120
+  enable: true
+  device: satsuma0
+  stack: mips
+  congestion-controller: bbr3
+  mtu: 9000
+  gso: true
+  gso-max-size: 65535
+  auto-route: true
+  auto-detect-interface: true
+  auto-redirect: false
+  strict-route: false
+  iproute2-table-index: 2022
+  iproute2-rule-index: 9000
+  dns-hijack: []
+  dns-mode: disabled
+  route-exclude-address:
+    - 0.0.0.0/8
+    - 10.0.0.0/8
+    - 100.64.0.0/10
+    - 127.0.0.0/8
+    - 169.254.0.0/16
+    - 172.16.0.0/12
+    - 192.0.0.0/24
+    - 192.168.0.0/16
+    - 224.0.0.0/4
+    - 240.0.0.0/4
+    - ::/128
+    - ::1/128
+    - fc00::/7
+    - fe80::/10
+    - ff00::/8
+    - 192.168.43.0/24
+    - 2a02:6b8:1::/64
+  include-uid-range:
+    - 10000:99999
+    - 1010000:1099999
+iptables:
+  enable: false
+ntp:
+  enable: true
+  server: time.apple.com
+  write-to-system: false
+dns-defaults: &dns-defaults
+  enable: false
+  enhanced-mode: fake-ip
+dns:
+  ipv6: true
+  listen: '[::]:953'
+  default-nameserver:
+    - 192.168.1.1
+    - 2a02:6b8::feed:ff
+    - 223.5.5.5
+  nameserver:
+    - https://1.1.1.1/dns-query
+    - 192.168.1.1
+    - 2a02:6b8::feed:ff
+  proxy-server-nameserver:
+    - 192.168.1.1
+    - 2a02:6b8::feed:ff
+  nameserver-policy:
+    "geosite:private":
+      - 192.168.1.1
+      - 2a02:6b8::feed:ff
+    "+.example.com":
+      - 8.8.8.8
+      - 192.168.1.1
+      - 2a02:6b8::feed:ff
+  enable: true
+  enhanced-mode: redir-host
+proxies:
+  - name: nl-1
+    type: vless
+    server: nl.example.com
+    port: 443
+    uuid: 00000000-0000-0000-0000-000000000000
+proxy-groups:
+  - name: PROXY
+    type: select
+    proxies: [nl-1, DIRECT]
+rules:
+  - GEOIP,private,DIRECT
+  - MATCH,PROXY
+log-format: json
+profile:
+  store-selected: true
+tls:
+  ca-roots: both
+external-controller-unix: /data/adb/satsuma/run/citrus.sock
+external-controller-allow-insecure: false
+external-controller-allow-legacy-websocket-token: false
+health-without-auth: false
+external-ui-url: https://github.com/Zephyruso/zashboard/releases/download/v3.30.0/dist-no-fonts.zip
+external-ui-sha256: ec794e7c4daf4c839ecbc0a1292fdaf7bc7a6e3e4a4ce284db2b32379145c278
+listeners:
+  - name: satsuma-tproxy
+    type: tproxy
+    listen: '::'
+    port: 954
+    udp: true
+  - name: satsuma-redir
+    type: redir
+    listen: '::'
+    port: 955

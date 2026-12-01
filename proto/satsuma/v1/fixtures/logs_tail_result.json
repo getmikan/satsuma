@@ -1,0 +1,16 @@
+{
+  "lines": [
+    {
+      "time": "2026-12-01T10:00:01Z",
+      "level": "info",
+      "source": "daemon",
+      "message": "citrus ready in 840ms"
+    },
+    {
+      "time": "2026-12-01T10:00:02Z",
+      "level": "warning",
+      "source": "citrus",
+      "message": "[Provider] home-sub pull error: timeout"
+    }
+  ]
+}

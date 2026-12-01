@@ -1,0 +1,41 @@
+log-level: info
+log-format: json
+ipv6: true
+iptables:
+  enable: false
+ntp:
+  write-to-system: false
+profile:
+  store-selected: true
+tls:
+  ca-roots: both
+external-controller: 127.0.0.1:957
+external-controller-unix: /data/adb/satsuma/run/citrus.sock
+external-controller-allow-insecure: false
+external-controller-allow-legacy-websocket-token: false
+health-without-auth: false
+external-ui: ui/zashboard
+external-ui-url: https://github.com/Zephyruso/zashboard/releases/download/v3.30.0/dist-no-fonts.zip
+external-ui-sha256: ec794e7c4daf4c839ecbc0a1292fdaf7bc7a6e3e4a4ce284db2b32379145c278
+dns:
+  enable: true
+  listen: '[::]:953'
+  ipv6: true
+  enhanced-mode: redir-host
+  nameserver:
+    - 192.168.1.1
+  default-nameserver:
+    - 192.168.1.1
+tun:
+  enable: false
+  auto-redirect: false
+listeners:
+  - name: satsuma-tproxy
+    type: tproxy
+    listen: '::'
+    port: 954
+    udp: true
+  - name: satsuma-redir
+    type: redir
+    listen: '::'
+    port: 955

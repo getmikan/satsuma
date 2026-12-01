@@ -1,0 +1,29 @@
+table inet satsuma_guard {
+	set locked_uids {
+		type uid
+		elements = { 10123, 10245, 1010245 }
+	}
+	set locked_uids_home_ok {
+		type uid
+		elements = { 10245 }
+	}
+	set trusted_home_ifaces {
+		type ifname
+		elements = { "wlan0" }
+	}
+	set active_tun_ifaces {
+		type ifname
+		elements = { "satsuma0" }
+	}
+	chain output {
+		type filter hook output priority filter; policy accept;
+		meta skuid != @locked_uids accept
+		oifname "lo" accept
+		oifname @active_tun_ifaces accept
+		meta mark & 0x01000000 == 0x01000000 accept
+		fib daddr type local accept
+		meta skuid @locked_uids_home_ok oifname @trusted_home_ifaces accept
+		meta l4proto tcp counter reject with tcp reset
+		counter reject with icmpx admin-prohibited
+	}
+}

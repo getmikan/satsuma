@@ -1,0 +1,56 @@
+{
+  "state": "failsafe",
+  "state_since": "2026-12-01T10:05:00Z",
+  "mode": "tun",
+  "effective_mode": null,
+  "reason": "citrus exited 3 times: exit status 1",
+  "daemon": {
+    "version": "0.1.0",
+    "commit": "",
+    "api_version": 1,
+    "pid": 4211,
+    "started_at": "2026-12-01T09:57:40Z",
+    "age_key_configured": false
+  },
+  "citrus": {
+    "running": false,
+    "ready": false,
+    "pid": 0,
+    "version": "",
+    "core": "",
+    "restarts": 3,
+    "last_exit": "exit status 1",
+    "controller_addr": "127.0.0.1:957"
+  },
+  "engine": {
+    "backend": "iptables",
+    "capabilities": {
+      "nftables": false,
+      "nft_tproxy": false,
+      "nft_socket": false,
+      "iptables_restore": true,
+      "ip6tables_restore": false,
+      "xt_tproxy": false,
+      "ipv6": false,
+      "tun_device": true,
+      "kernel_release": "4.19.157"
+    }
+  },
+  "guard": {
+    "enabled": false,
+    "active": false,
+    "locked": [],
+    "trusted_home_active": false,
+    "active_tun_ifaces": [],
+    "blocked_packets": 0,
+    "blocked_bytes": 0,
+    "updated_at": "2026-12-01T10:05:00Z"
+  },
+  "network": {
+    "default_iface": "",
+    "wifi_ssid": "",
+    "on_trusted_wifi": false,
+    "hotspot_active": false
+  },
+  "active_profile": null
+}

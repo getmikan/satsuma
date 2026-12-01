@@ -1,0 +1,162 @@
+# Every action is pinned to a commit SHA (the tag is in the comment); bump both together.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GO_VERSION: "1.26.11"
+  GOTOOLCHAIN: local
+  GOFLAGS: -mod=readonly
+
+jobs:
+  go:
+    name: Go (gofmt, vet, race tests, netengine integration)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: daemon
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: daemon/go.sum
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            printf 'gofmt would change:\n%s\n' "$unformatted"
+            exit 1
+          fi
+      - name: go vet
+        run: go vet ./...
+      - name: go test -race
+        run: go test -race -count=1 ./...
+      # Root autoloads these on demand; loading them up front turns a missing one into a
+      # visible warning instead of a quietly skipped test. nft_socket is optional.
+      - name: Kernel modules for nftables, iptables and TPROXY
+        run: |
+          for m in nf_tables nft_chain_nat nft_nat nft_redir nft_fib_inet nft_reject_inet nft_tproxy \
+            nft_socket nft_compat xt_TPROXY xt_socket xt_owner xt_mark xt_addrtype xt_nat xt_REDIRECT \
+            xt_tcpudp iptable_mangle iptable_nat iptable_filter ip6table_mangle ip6table_nat \
+            ip6table_filter ipt_REJECT ip6t_REJECT dummy; do
+            sudo modprobe "$m" || echo "::warning::kernel module $m is not available"
+          done
+      # Root with its own build cache: files root writes must not end up in the runner's cache.
+      - name: netengine integration tests (root, network namespaces)
+        run: |
+          go mod download
+          sudo env "PATH=$PATH" GOTOOLCHAIN="$GOTOOLCHAIN" GOFLAGS="$GOFLAGS" \
+            GOMODCACHE="$(go env GOMODCACHE)" GOCACHE="$RUNNER_TEMP/go-build-root" \
+            go test -tags integration -count=1 ./internal/netengine/...
+
+  cross:
+    name: satsumad for arm64-v8a and armeabi-v7a
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: daemon
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: daemon/go.sum
+      # android/arm cannot link without cgo, so armeabi-v7a is a static linux binary.
+      - name: Build
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          ldflags="-s -w -X main.version=ci -X main.commit=${GITHUB_SHA::12}"
+          GOOS=android GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags "$ldflags" \
+            -o ../dist/bin/arm64-v8a/satsumad ./cmd/satsumad
+          GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -buildvcs=false -ldflags "$ldflags" \
+            -o ../dist/bin/armeabi-v7a/satsumad ./cmd/satsumad
+          file ../dist/bin/*/satsumad
+
+  module:
+    name: Module scripts and WebUI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: module/webroot/package-lock.json
+      # check-module.sh runs shellcheck only when it is installed; here it has to be.
+      - name: shellcheck is present
+        run: shellcheck --version
+      - name: Module check (module.prop, LF, sh -n, shellcheck, executable bits)
+        run: sh scripts/check-module.sh
+      # Dependencies come from the lockfile; their install scripts never run.
+      - name: Build the WebUI
+        run: |
+          npm --prefix module/webroot ci --ignore-scripts --no-audit --no-fund
+          npm --prefix module/webroot run build
+
+  app:
+    name: Android app (unit tests, debug APK, lint)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+          cache-dependency-path: |
+            app/gradle/libs.versions.toml
+            app/gradle/wrapper/gradle-wrapper.properties
+            app/**/*.gradle.kts
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - name: Unit tests, debug APK, lint
+        run: ./gradlew testDebugUnitTest assembleDebug lintDebug --stacktrace
+      - name: Reports of a failed build
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-reports
+          path: |
+            app/build/reports/
+            app/*/*/build/reports/
+          retention-days: 7
+
+  audit:
+    name: Secrets, unfinished work, open findings, workflow lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: check-secrets.sh
+        run: sh scripts/check-secrets.sh
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color

@@ -1,0 +1,5 @@
+{
+  "ok": false,
+  "output": "parse config error: proxy 0: missing type",
+  "duration_ms": 412
+}

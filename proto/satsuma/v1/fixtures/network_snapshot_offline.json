@@ -1,0 +1,17 @@
+{
+  "taken_at": "2026-12-01T10:00:00Z",
+  "default_v4": null,
+  "default_v6": null,
+  "wifi": null,
+  "interfaces": [],
+  "hotspot": {
+    "active": false,
+    "ifaces": [],
+    "cidrs": []
+  },
+  "dns_servers": [],
+  "private_dns": {
+    "mode": "hostname",
+    "hostname": "dns.adguard-dns.com"
+  }
+}

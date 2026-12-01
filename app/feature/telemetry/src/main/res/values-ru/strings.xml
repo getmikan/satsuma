@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telemetry_title">Телеметрия</string>
+    <string name="telemetry_tab_connections">Соединения</string>
+    <string name="telemetry_tab_logs">Логи</string>
+    <string name="telemetry_tab_events">События</string>
+    <string name="telemetry_tab_rules">Правила</string>
+    <string name="telemetry_core_stopped_title">Ядро не запущено</string>
+    <string name="telemetry_core_stopped_body">Запустите прокси на вкладке «Обзор», чтобы видеть живые данные.</string>
+    <string name="telemetry_close_all">Закрыть все соединения</string>
+    <string name="telemetry_close_all_title">Закрыть все соединения?</string>
+    <string name="telemetry_close_all_text">Приложения переподключатся сами; идущие загрузки могут оборваться.</string>
+    <string name="telemetry_connections_closed">Соединения закрыты</string>
+    <string name="telemetry_close_one">Закрыть соединение с %1$s</string>
+    <string name="telemetry_connection_line">%1$s, отдано %2$s, получено %3$s</string>
+    <string name="telemetry_no_connections">Соединений нет</string>
+    <string name="telemetry_no_connections_body">Сейчас через прокси ничего не идёт.</string>
+    <string name="telemetry_source_daemon">satsumad</string>
+    <string name="telemetry_source_citrus">Citrus</string>
+    <string name="telemetry_level_debug">Отладка</string>
+    <string name="telemetry_level_info">Информация</string>
+    <string name="telemetry_level_warning">Предупреждения</string>
+    <string name="telemetry_level_error">Ошибки</string>
+    <string name="telemetry_no_logs">Строк лога нет</string>
+    <string name="telemetry_no_logs_body">Новые строки появятся здесь, как только будут записаны.</string>
+    <string name="telemetry_no_events">Событий пока нет</string>
+    <string name="telemetry_no_events_body">Здесь появятся здоровье цепочек, обновления провайдеров и перезагрузки конфигурации.</string>
+    <string name="telemetry_core_version">Citrus %1$s (%2$s)</string>
+    <string name="telemetry_rule_index">Правило %1$d</string>
+    <string name="telemetry_connection_overline">%1$s по правилу %2$s</string>
+    <string name="telemetry_connection_target">%1$s:%2$s</string>
+    <string name="telemetry_rule_target">%1$s, %2$s</string>
+    <string name="telemetry_rule_match">%1$s %2$s</string>
+    <plurals name="telemetry_summary">
+        <item quantity="one">%1$d соединение, всего отдано %2$s, получено %3$s</item>
+        <item quantity="few">%1$d соединения, всего отдано %2$s, получено %3$s</item>
+        <item quantity="many">%1$d соединений, всего отдано %2$s, получено %3$s</item>
+        <item quantity="other">%1$d соединения, всего отдано %2$s, получено %3$s</item>
+    </plurals>
+    <plurals name="telemetry_rule_hits">
+        <item quantity="one">%1$d срабатывание</item>
+        <item quantity="few">%1$d срабатывания</item>
+        <item quantity="many">%1$d срабатываний</item>
+        <item quantity="other">%1$d срабатывания</item>
+    </plurals>
+</resources>

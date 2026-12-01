@@ -1,0 +1,35 @@
+# Build output
+/dist/
+/daemon/bin/
+*.test
+*.out
+coverage.*
+
+# Gradle / Android
+/app/.gradle/
+/app/.kotlin/
+/app/build/
+/app/**/build/
+/app/local.properties
+/app/captures/
+.idea/
+*.iml
+
+# Module packaging (binaries and the compiled WebUI come from scripts/package-module.sh)
+/module/bin/
+/module/webroot/*.js
+/module/webroot/*.js.map
+/module/webroot/node_modules/
+
+# Secrets never belong in the repository
+*.keystore
+*.jks
+.env
+*.age
+age.key
+
+# OS and tooling
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/

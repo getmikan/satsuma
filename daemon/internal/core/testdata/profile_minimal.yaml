@@ -1,0 +1,11 @@
+dns:
+  nameserver:
+    - tls://1.1.1.1
+proxies:
+  - name: de-1
+    type: trojan
+    server: de.example.com
+    port: 443
+    password: secret
+rules:
+  - MATCH,de-1

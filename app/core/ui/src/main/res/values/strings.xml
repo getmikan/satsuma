@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_retry">Retry</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_back">Back</string>
+
+    <string name="state_loading">Loading</string>
+    <string name="error_title">Something went wrong</string>
+
+    <string name="connection_connecting">Connecting to satsumad…</string>
+    <string name="connection_no_root_title">Root access needed</string>
+    <string name="connection_no_root_body">Satsuma runs the proxy as root. Allow Satsuma in your root manager (KernelSU, KernelSU Next, APatch or Magisk), then retry.</string>
+    <string name="connection_module_missing_title">The Satsuma module is not installed</string>
+    <string name="connection_module_missing_body">Install the Satsuma module in your root manager and reboot the device.</string>
+    <string name="connection_daemon_down_title">satsumad is not running</string>
+    <string name="connection_daemon_down_body">The module is installed, but its daemon does not answer. Reboot the device or check the module in your root manager.</string>
+    <string name="connection_failed_title">Could not connect to satsumad</string>
+    <string name="connection_failed_body">The handshake with the daemon failed. The details below say why.</string>
+
+    <string name="error_unavailable">satsumad is unavailable</string>
+    <string name="error_daemon_unreachable">satsumad does not answer</string>
+    <string name="error_busy">satsumad is busy with another change. Try again in a moment.</string>
+    <string name="error_conflict">The settings were changed elsewhere at the same time. Try again.</string>
+    <string name="error_invalid_state">Not possible right now: %1$s</string>
+    <string name="error_invalid_params">The daemon refused a value: %1$s</string>
+    <string name="error_config_invalid">The profile did not pass the Citrus check</string>
+    <string name="error_not_found">This profile no longer exists in satsumad.</string>
+    <string name="error_unsupported">The kernel does not support this: %1$s</string>
+    <string name="error_citrus_unavailable">The Citrus core is not running</string>
+    <string name="error_daemon">satsumad error %1$d: %2$s</string>
+    <string name="error_citrus">Citrus answered %1$d: %2$s</string>
+    <string name="error_citrus_unreachable">The Citrus core does not answer</string>
+    <string name="error_download_http">The subscription server answered HTTP %1$d</string>
+    <string name="error_profile_too_large">The profile is larger than 8 MiB</string>
+    <string name="error_download_empty">The subscription is empty</string>
+    <string name="error_download_failed">Could not download the subscription. Check the network.</string>
+    <string name="error_overrides_unsupported">This profile lists its rules in a form your own rules cannot be added to</string>
+    <string name="error_file_too_large">The file is larger than 8 MiB</string>
+    <string name="error_file_unreadable">Could not read the file</string>
+
+    <string name="format_speed">%1$s/s</string>
+    <string name="format_delay">%1$d ms</string>
+
+    <string name="delay_failed">Timeout</string>
+
+    <string name="mode_tproxy" translatable="false">TPROXY</string>
+    <string name="mode_tun" translatable="false">TUN</string>
+    <string name="mode_redirect" translatable="false">REDIRECT</string>
+    <string name="mode_mixed" translatable="false">MIXED</string>
+</resources>

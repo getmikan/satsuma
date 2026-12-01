@@ -1,0 +1,11 @@
+{
+  "type": "chain.health",
+  "time": "2026-12-01T10:00:03Z",
+  "data": {
+    "chain": "NL via DE",
+    "alive": false,
+    "failedHop": "de-1",
+    "position": 2,
+    "error": "timeout"
+  }
+}

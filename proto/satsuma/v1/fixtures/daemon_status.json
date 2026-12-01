@@ -1,0 +1,74 @@
+{
+  "state": "running",
+  "state_since": "2026-12-01T09:58:12Z",
+  "mode": "tproxy",
+  "effective_mode": "tproxy",
+  "reason": "",
+  "daemon": {
+    "version": "0.1.0",
+    "commit": "abc1234",
+    "api_version": 1,
+    "pid": 4211,
+    "started_at": "2026-12-01T09:57:40Z",
+    "age_key_configured": true
+  },
+  "citrus": {
+    "running": true,
+    "ready": true,
+    "pid": 4290,
+    "version": "v1.0.0-beta.4",
+    "core": "citrus",
+    "restarts": 0,
+    "last_exit": "",
+    "controller_addr": "127.0.0.1:957"
+  },
+  "engine": {
+    "backend": "nftables",
+    "capabilities": {
+      "nftables": true,
+      "nft_tproxy": true,
+      "nft_socket": true,
+      "iptables_restore": true,
+      "ip6tables_restore": true,
+      "xt_tproxy": true,
+      "ipv6": true,
+      "tun_device": true,
+      "kernel_release": "5.15.167-android13-8"
+    }
+  },
+  "guard": {
+    "enabled": true,
+    "active": true,
+    "locked": [
+      {
+        "package": "org.telegram.messenger",
+        "user_id": 0,
+        "uid": 10245,
+        "allow_trusted_home": true,
+        "resolved": true
+      },
+      {
+        "package": "com.whatsapp",
+        "user_id": 10,
+        "uid": 0,
+        "allow_trusted_home": false,
+        "resolved": false
+      }
+    ],
+    "trusted_home_active": false,
+    "active_tun_ifaces": [],
+    "blocked_packets": 1834,
+    "blocked_bytes": 220416,
+    "updated_at": "2026-12-01T10:00:00Z"
+  },
+  "network": {
+    "default_iface": "wlan0",
+    "wifi_ssid": "Home 5G",
+    "on_trusted_wifi": true,
+    "hotspot_active": false
+  },
+  "active_profile": {
+    "id": "home-sub",
+    "name": "Home subscription"
+  }
+}

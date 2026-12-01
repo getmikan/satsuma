@@ -1,0 +1,7 @@
+id=satsuma
+name=Satsuma
+version=v0.1.0
+versionCode=100
+author=getmikan
+description=Root proxy for Android 12-16 on the Citrus core: TPROXY, TUN, REDIRECT and MIXED data planes, an independent DNS plane and the Anti-Leak Lock for chosen apps.
+updateJson=https://github.com/getmikan/satsuma/releases/latest/download/update.json

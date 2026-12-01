@@ -1,0 +1,83 @@
+dns:
+  nameserver:
+    - tls://1.1.1.1
+  enable: true
+  listen: '[::]:953'
+  ipv6: true
+  enhanced-mode: redir-host
+  default-nameserver:
+    - 192.168.1.1
+    - 2a02:6b8::feed:ff
+proxies:
+  - name: de-1
+    type: trojan
+    server: de.example.com
+    port: 443
+    password: secret
+rules:
+  - MATCH,de-1
+log-level: info
+log-format: json
+ipv6: true
+iptables:
+  enable: false
+ntp:
+  write-to-system: false
+profile:
+  store-selected: true
+tls:
+  ca-roots: both
+external-controller: 127.0.0.1:957
+external-controller-unix: /data/adb/satsuma/run/citrus.sock
+external-controller-allow-insecure: false
+external-controller-allow-legacy-websocket-token: false
+health-without-auth: false
+external-ui: ui/zashboard
+external-ui-url: https://github.com/Zephyruso/zashboard/releases/download/v3.30.0/dist-no-fonts.zip
+external-ui-sha256: ec794e7c4daf4c839ecbc0a1292fdaf7bc7a6e3e4a4ce284db2b32379145c278
+tun:
+  enable: true
+  device: satsuma0
+  stack: mixed
+  congestion-controller: bbr
+  mtu: 9000
+  gso: true
+  gso-max-size: 65535
+  auto-route: true
+  auto-detect-interface: true
+  auto-redirect: false
+  strict-route: false
+  iproute2-table-index: 2022
+  iproute2-rule-index: 9000
+  dns-hijack: []
+  dns-mode: disabled
+  route-exclude-address:
+    - 0.0.0.0/8
+    - 10.0.0.0/8
+    - 100.64.0.0/10
+    - 127.0.0.0/8
+    - 169.254.0.0/16
+    - 172.16.0.0/12
+    - 192.0.0.0/24
+    - 192.168.0.0/16
+    - 224.0.0.0/4
+    - 240.0.0.0/4
+    - ::/128
+    - ::1/128
+    - fc00::/7
+    - fe80::/10
+    - ff00::/8
+  include-uid:
+    - 0
+  exclude-uid:
+    - 0
+listeners:
+  - name: satsuma-tproxy
+    type: tproxy
+    listen: '::'
+    port: 954
+    udp: true
+  - name: satsuma-redir
+    type: redir
+    listen: '::'
+    port: 955

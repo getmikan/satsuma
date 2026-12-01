@@ -1,0 +1,22 @@
+proxies:
+  - name: satsuma-desync
+    type: direct
+  - name: de-1
+    type: trojan
+    server: de.example.com
+    port: 443
+    password: secret
+sniffer:
+  enable: true
+  sniff:
+    TLS:
+      ports: [443]
+profile:
+  store-selected: false
+  store-fake-ip: true
+tls:
+  ca-roots: bundle
+  custom-certifactes: []
+rules:
+  - DOMAIN-SUFFIX,ru,DIRECT
+  - MATCH,de-1

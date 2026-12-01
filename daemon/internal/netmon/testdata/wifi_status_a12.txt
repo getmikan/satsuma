@@ -1,0 +1,13 @@
+Wifi is enabled
+Wifi scanning is always available
+==== Primary ClientModeManager instance ====
+Wifi is connected to "Home 5G"
+WifiInfo: SSID: "Home 5G", BSSID: A4:2B:B0:01:02:03, MAC: 6e:12:9a:44:01:7c, Supplicant state: COMPLETED, Wi-Fi standard: 5, RSSI: -48, Link speed: 866Mbps, Tx Link speed: 866Mbps, Max Supported Tx Link speed: 866Mbps, Rx Link speed: 780Mbps, Max Supported Rx Link speed: 866Mbps, Frequency: 5180MHz, Net ID: 3, Metered hint: false, score: 60, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1
+successfulTxPackets: 182734
+successfulTxPacketsPerSecond: 12.4
+retriedTxPackets: 1203
+retriedTxPacketsPerSecond: 0.0
+lostTxPackets: 11
+lostTxPacketsPerSecond: 0.0
+successfulRxPackets: 401223
+successfulRxPacketsPerSecond: 30.1

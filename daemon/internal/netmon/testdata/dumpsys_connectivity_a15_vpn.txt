@@ -1,0 +1,12 @@
+NetworkProviders for:
+  NetworkProviderInfo{name=TelephonyNetworkFactory[0], ...}
+
+Active default network: 212
+
+Current network preferences:
+
+Current Networks:
+  NetworkAgentInfo{network{212}  handle{910604617741}  ni{VPN CONNECTED extra: }  Score(Policies : IS_VALIDATED&IS_VPN ; KeepConnected : 0)  created  firstValidated  lastValidated  lp{{InterfaceName: tun0 LinkAddresses: [ 10.8.0.2/32 ] DnsAddresses: [ /10.8.0.1 ] Domains: null MTU: 1400 Routes: [ 0.0.0.0/0 -> 0.0.0.0 tun0 mtu 1400 ]}}  nc{[ Transports: VPN Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&VALIDATED ]}  factorySerialNumber=-1}
+  NetworkAgentInfo{network{208}  handle{893424748557}  ni{MOBILE[NR] CONNECTED extra: internet}  Score(Policies : IS_VALIDATED&TRANSPORT_PRIMARY ; KeepConnected : 0)  created  firstValidated  lastValidated  lp{{InterfaceName: rmnet_data0 LinkAddresses: [ 2a00:1fa0:4219:3e1c::1/64 ] DnsAddresses: [ /2a00:1fa0::10,/2a00:1fa0::11 ] Domains: null MTU: 1500 Nat64Prefix: 64:ff9b::/96 Routes: [ ::/0 -> fe80::5 rmnet_data0 mtu 1500 ] Stacked: [[{InterfaceName: v4-rmnet_data0 LinkAddresses: [ 192.0.0.4/32 ] DnsAddresses: [ /192.0.0.9 ] Routes: [ 0.0.0.0/0 -> 0.0.0.0 v4-rmnet_data0 mtu 0 ]}]]}}  nc{[ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED ]}  factorySerialNumber=5}
+
+Status for known UIDs:

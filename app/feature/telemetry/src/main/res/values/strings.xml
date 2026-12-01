@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telemetry_title">Telemetry</string>
+    <string name="telemetry_tab_connections">Connections</string>
+    <string name="telemetry_tab_logs">Logs</string>
+    <string name="telemetry_tab_events">Events</string>
+    <string name="telemetry_tab_rules">Rules</string>
+    <string name="telemetry_core_stopped_title">The core is not running</string>
+    <string name="telemetry_core_stopped_body">Start the proxy on the Overview tab to see its live data.</string>
+    <string name="telemetry_close_all">Close all connections</string>
+    <string name="telemetry_close_all_title">Close all connections?</string>
+    <string name="telemetry_close_all_text">Apps reconnect on their own; downloads in progress may break.</string>
+    <string name="telemetry_connections_closed">Connections closed</string>
+    <string name="telemetry_close_one">Close the connection to %1$s</string>
+    <string name="telemetry_connection_line">%1$s, up %2$s, down %3$s</string>
+    <string name="telemetry_no_connections">No connections</string>
+    <string name="telemetry_no_connections_body">Nothing goes through the proxy right now.</string>
+    <string name="telemetry_source_daemon">satsumad</string>
+    <string name="telemetry_source_citrus">Citrus</string>
+    <string name="telemetry_level_debug">Debug</string>
+    <string name="telemetry_level_info">Info</string>
+    <string name="telemetry_level_warning">Warnings</string>
+    <string name="telemetry_level_error">Errors</string>
+    <string name="telemetry_no_logs">No log lines</string>
+    <string name="telemetry_no_logs_body">New lines appear here as they are written.</string>
+    <string name="telemetry_no_events">No events yet</string>
+    <string name="telemetry_no_events_body">Chain health, provider updates and config reloads appear here.</string>
+    <string name="telemetry_core_version">Citrus %1$s (%2$s)</string>
+    <string name="telemetry_rule_index">Rule %1$d</string>
+    <string name="telemetry_connection_overline">%1$s by rule %2$s</string>
+    <string name="telemetry_connection_target">%1$s:%2$s</string>
+    <string name="telemetry_rule_target">%1$s, %2$s</string>
+    <string name="telemetry_rule_match">%1$s %2$s</string>
+    <plurals name="telemetry_summary">
+        <item quantity="one">%1$d connection, up %2$s, down %3$s in total</item>
+        <item quantity="other">%1$d connections, up %2$s, down %3$s in total</item>
+    </plurals>
+    <plurals name="telemetry_rule_hits">
+        <item quantity="one">%1$d hit</item>
+        <item quantity="other">%1$d hits</item>
+    </plurals>
+    <string name="telemetry_chain_separator" translatable="false">" &gt; "</string>
+</resources>

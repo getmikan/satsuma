@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Satsuma</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Satsuma</h1>
+    <span id="state">…</span>
+  </header>
+  <dl>
+    <dt>Mode</dt><dd id="mode">—</dd>
+    <dt>Effective</dt><dd id="effective">—</dd>
+    <dt>Profile</dt><dd id="profile">—</dd>
+    <dt>Core</dt><dd id="core">—</dd>
+    <dt>Guard</dt><dd id="guard">—</dd>
+    <dt>Network</dt><dd id="network">—</dd>
+    <dt>Reason</dt><dd id="reason">—</dd>
+  </dl>
+  <div class="row">
+    <button id="start" class="primary" type="button">Start</button>
+    <button id="stop" type="button">Stop</button>
+    <button id="restart" type="button">Restart</button>
+  </div>
+  <div class="row">
+    <label for="mode-select">Data plane</label>
+    <select id="mode-select">
+      <option value="tproxy">TPROXY</option>
+      <option value="tun">TUN</option>
+      <option value="redirect">REDIRECT</option>
+      <option value="mixed">MIXED</option>
+    </select>
+  </div>
+  <div class="row">
+    <button id="dashboard" type="button">Open zashboard</button>
+  </div>
+  <p id="message" role="status"></p>
+  <footer id="daemon">satsumad</footer>
+  <script src="main.js" defer></script>
+</body>
+</html>

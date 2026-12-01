@@ -1,0 +1,694 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/getmikan/satsuma/proto/satsuma/v1/ipc_schema.json",
+  "title": "Satsuma IPC v1",
+  "description": "Contract between satsumad (Go, root daemon) and its clients: the Android app (org.getmikan.satsuma), the CLI (satsumad ctl) and the KSU WebUI. Go DTOs: daemon/internal/apiv1. Kotlin DTOs: app/core/model. Golden fixtures that both sides must round-trip: proto/satsuma/v1/fixtures. A change here is a contract change: update both sides and the fixtures in one commit.",
+  "x-api-version": 1,
+  "x-transport": {
+    "encoding": "JSON-RPC 2.0 over HTTP. Field names are snake_case. Timestamps are RFC 3339 strings in UTC with optional fractional seconds. 64-bit integers are JSON numbers. The server rejects unknown fields in params (-32602); clients ignore unknown fields in results and events. Batches are not supported (-32600).",
+    "admin": {
+      "listen": "unix:/data/adb/satsuma/run/admin.sock (mode 0600, root:root)",
+      "auth": "SO_PEERCRED of the connecting socket: uid must be 0, otherwise the connection is closed before any request is read.",
+      "endpoints": {
+        "POST /rpc": "One JSON-RPC request per HTTP request (HTTP/1.1). Max body 17 MiB, as on the app channel.",
+        "GET /events": "Newline-delimited JSON stream of DaemonEvent (application/x-ndjson); ?types=a,b filters by event type."
+      },
+      "methods": "all"
+    },
+    "app": {
+      "listen": "tcp:127.0.0.1:956 (AuthGrant.port is authoritative). Every Satsuma listener (DNS 953, TPROXY 954, REDIRECT 955, this port, the Citrus controller 957) is below 1024, so no app can bind one while it is free and pose as the daemon; the daemon never falls back to another port, and clients refuse a grant or controller port of 1024 or above. HTTP/2 with prior knowledge (h2c) and HTTP/1.1 on the same port.",
+      "auth": "Every request carries 'Authorization: Bearer <token>' from AuthGrant. The daemon also resolves the peer socket owner through NETLINK_SOCK_DIAG (INET_DIAG) for each accepted TCP connection; the request is refused unless peer_uid % 100000 == AuthGrant.app_id. Tokens never appear in URLs, logs or files. Auth failures return HTTP 401 with a JSON-RPC error -32001 and id null.",
+      "endpoints": {
+        "POST /rpc": "One JSON-RPC request per HTTP request (h2c or HTTP/1.1). Max body 17 MiB: twice the 8 MiB profile limit for JSON escaping, plus 1 MiB.",
+        "GET /events": "WebSocket upgrade over HTTP/1.1 (Authorization header, no query token); one DaemonEvent per text message; ?types=a,b filters. Server pings every 30 s."
+      },
+      "methods": "all except auth.*"
+    },
+    "handshake": "The app runs once per process: su -c \"/data/adb/satsuma/bin/satsumad auth-issue org.getmikan.satsuma\". auth-issue calls auth.issue over admin.sock and prints one line of JSON (AuthGrant) to stdout, nothing else. Exit codes: 0 ok, 2 bad arguments, 3 daemon not running, 4 package not installed, 1 other error.",
+    "token": "256-bit random value, base64url without padding (43 characters). The daemon keeps only its SHA-256 in memory; tokens die with the daemon process or at expires_at (24 h)."
+  },
+  "x-methods": {
+    "daemon.status": { "params": null, "result": { "$ref": "#/$defs/DaemonStatus" } },
+    "proxy.start": { "params": null, "result": { "$ref": "#/$defs/DaemonStatus" }, "errors": [-32011, -32012, -32020, -32040] },
+    "proxy.stop": { "params": null, "result": { "$ref": "#/$defs/DaemonStatus" }, "errors": [-32011] },
+    "proxy.restart": { "params": null, "result": { "$ref": "#/$defs/DaemonStatus" }, "errors": [-32011, -32012, -32020, -32040] },
+    "settings.get": { "params": null, "result": { "$ref": "#/$defs/Settings" } },
+    "settings.update": { "params": { "$ref": "#/$defs/SettingsUpdateParams" }, "result": { "$ref": "#/$defs/Settings" }, "errors": [-32602, -32010, -32011], "notes": "Full replacement. settings.revision must equal the current revision (compare-and-swap); the daemon stores revision+1 and applies the change to the running proxy without a restart where possible. A mode this kernel cannot run (tun without a TUN device) is -32602 with data.reason naming the mode field." },
+    "profiles.list": { "params": null, "result": { "$ref": "#/$defs/ProfileList" } },
+    "profiles.get": { "params": { "$ref": "#/$defs/IdParams" }, "result": { "$ref": "#/$defs/ProfileContent" }, "errors": [-32030] },
+    "profiles.put": { "params": { "$ref": "#/$defs/ProfilePutParams" }, "result": { "$ref": "#/$defs/ProfileInfo" }, "errors": [-32602, -32030, -32021], "notes": "Validates with citrus -t before saving. Empty id creates a new profile with an id chosen by the daemon; a non-empty id must exist (otherwise -32030) and its content is replaced. Re-applies the running proxy when the active profile changed." },
+    "profiles.delete": { "params": { "$ref": "#/$defs/IdParams" }, "result": { "$ref": "#/$defs/Ok" }, "errors": [-32030, -32012] },
+    "profiles.activate": { "params": { "$ref": "#/$defs/IdParams" }, "result": { "$ref": "#/$defs/DaemonStatus" }, "errors": [-32030, -32011, -32012, -32020, -32021, -32040] },
+    "profiles.validate": { "params": { "$ref": "#/$defs/ValidateParams" }, "result": { "$ref": "#/$defs/ValidationResult" }, "notes": "Runs citrus -t on the content with the runtime overrides applied; never saves anything." },
+    "apps.list": { "params": null, "result": { "$ref": "#/$defs/PackageList" }, "notes": "Parsed from /data/system/packages.list; users from /data/user_de/<user_id>/<package>." },
+    "network.snapshot": { "params": null, "result": { "$ref": "#/$defs/NetworkSnapshot" }, "notes": "Includes the connected Wi-Fi SSID and BSSID read by the root daemon, so the app needs no location permission to add the current network." },
+    "network.report": { "params": { "$ref": "#/$defs/NetworkReport" }, "result": { "$ref": "#/$defs/Ok" }, "notes": "The app forwards LinkProperties of the default network (DNS servers, Private DNS). The daemon prefers these over dumpsys when they are fresh." },
+    "guard.status": { "params": null, "result": { "$ref": "#/$defs/GuardStatus" } },
+    "dns.flush": { "params": null, "result": { "$ref": "#/$defs/Ok" }, "errors": [-32020], "notes": "Calls Citrus POST /cache/dns/flush and POST /cache/fakeip/flush." },
+    "connections.close_all": { "params": null, "result": { "$ref": "#/$defs/Ok" }, "errors": [-32020], "notes": "Calls Citrus DELETE /connections." },
+    "logs.tail": { "params": { "$ref": "#/$defs/LogsTailParams" }, "result": { "$ref": "#/$defs/LogsTailResult" } },
+    "citrus.credentials": { "params": null, "result": { "$ref": "#/$defs/CitrusCredentials" }, "errors": [-32020] },
+    "core.update": { "params": { "$ref": "#/$defs/CoreUpdateParams" }, "result": { "$ref": "#/$defs/CoreUpdateResult" }, "errors": [-32020, -32011], "notes": "Asynchronous; progress arrives as core.update events. core uses Citrus POST /upgrade (checksums and signed manifest verified by Citrus), ui uses POST /upgrade/ui, geo uses POST /upgrade/geo." },
+    "secrets.set_age_key": { "params": { "$ref": "#/$defs/AgeKeyParams" }, "result": { "$ref": "#/$defs/AgeKeyResult" }, "errors": [-32602], "notes": "Stores the age identity used to decrypt age-encrypted profiles and providers (Citrus -age-secret-key-file). An empty key removes it. The key is never returned." },
+    "auth.issue": { "params": { "$ref": "#/$defs/AuthIssueParams" }, "result": { "$ref": "#/$defs/AuthGrant" }, "errors": [-32002, -32030], "access": "admin only" },
+    "auth.revoke_all": { "params": null, "result": { "$ref": "#/$defs/Ok" }, "errors": [-32002], "access": "admin only" }
+  },
+  "x-errors": {
+    "-32700": "parse_error",
+    "-32600": "invalid_request",
+    "-32601": "method_not_found",
+    "-32602": "invalid_params (data.reason names the field)",
+    "-32603": "internal_error",
+    "-32001": "unauthorized",
+    "-32002": "forbidden (method not allowed on this channel)",
+    "-32010": "conflict (stale settings revision; data.revision is the current one)",
+    "-32011": "busy (another state transition is running)",
+    "-32012": "invalid_state (for example proxy.start without an active profile)",
+    "-32020": "citrus_unavailable",
+    "-32021": "config_invalid (data.output is the citrus -t output)",
+    "-32030": "not_found",
+    "-32040": "unsupported (a kernel capability is missing; data.reason)"
+  },
+  "x-events": {
+    "status.changed": { "$ref": "#/$defs/DaemonStatus" },
+    "settings.changed": { "$ref": "#/$defs/Settings" },
+    "network.changed": { "$ref": "#/$defs/NetworkSnapshot" },
+    "guard.changed": { "$ref": "#/$defs/GuardStatus" },
+    "profiles.changed": { "$ref": "#/$defs/ProfileList" },
+    "log": { "$ref": "#/$defs/LogLine" },
+    "citrus.event": { "$ref": "#/$defs/CitrusEvent" },
+    "core.update": { "$ref": "#/$defs/CoreUpdateProgress" },
+    "dropped": { "$ref": "#/$defs/Dropped" }
+  },
+  "$defs": {
+    "Ok": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok"],
+      "properties": { "ok": { "const": true } }
+    },
+    "Timestamp": { "type": "string", "format": "date-time" },
+    "PackageName": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$", "maxLength": 255 },
+    "UserId": { "type": "integer", "minimum": 0, "maximum": 999 },
+    "InterfacePattern": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,15}\\*?$", "description": "Interface name; a trailing * matches a prefix." },
+    "InterfaceName": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,15}$", "description": "Exact interface name, no pattern." },
+    "Bssid": { "type": "string", "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$", "description": "Lower case." },
+    "Domain": { "type": "string", "pattern": "^(?=.{1,253}$)([A-Za-z0-9-]{1,63}\\.)*[A-Za-z0-9-]{1,63}$" },
+    "Cidr": { "type": "string", "description": "IPv4 or IPv6 prefix, e.g. 192.168.43.1/24 or fe80::1/64." },
+    "IpAddress": { "type": "string", "description": "IPv4 or IPv6 address without zone." },
+    "ProfileId": { "type": "string", "pattern": "^[a-z0-9-]{1,64}$" },
+
+    "ProxyMode": { "type": "string", "enum": ["tproxy", "tun", "redirect", "mixed"], "description": "tproxy: nftables/iptables TPROXY for TCP and UDP. tun: Citrus sing-tun device satsuma0 with policy routing. redirect: NAT REDIRECT for TCP (QUIC is rejected so apps fall back to TCP). mixed: REDIRECT for TCP plus TUN for UDP." },
+    "DaemonState": { "type": "string", "enum": ["stopped", "starting", "running", "restarting", "paused", "failsafe", "stopping"], "description": "paused: the proxy is off because an automation rule says so (trusted Wi-Fi); the guard stays on. failsafe: Citrus failed 3 restarts; proxy rules are removed (fail-open), the guard stays on." },
+    "NetBackend": { "type": "string", "enum": ["none", "nftables", "iptables"] },
+    "SplitMode": { "type": "string", "enum": ["all", "include", "exclude"], "description": "all: every app uid (uid % 100000 >= 10000) is proxied. include: only split.apps. exclude: every app uid except split.apps." },
+    "HotspotPolicy": { "type": "string", "enum": ["bypass", "proxy"] },
+    "TunStack": { "type": "string", "enum": ["mixed", "system", "gvisor", "mips"] },
+    "CongestionController": { "type": "string", "enum": ["bbr", "bbr3", "cubic", "reno"], "description": "Used by the mips stack only." },
+    "LogLevel": { "type": "string", "enum": ["debug", "info", "warning", "error", "silent"] },
+    "CaRoots": { "type": "string", "enum": ["both", "bundle", "system"], "description": "Citrus tls.ca-roots." },
+    "DesyncMethod": { "type": "string", "enum": ["tlsrec", "split", "disorder", "fake"], "description": "Preset of the Citrus type: desync outbound." },
+    "InterfaceKind": { "type": "string", "enum": ["wifi", "cellular", "ethernet", "tether", "vpn", "tun", "loopback", "other"] },
+    "PrivateDnsMode": { "type": "string", "enum": ["off", "opportunistic", "hostname", "unknown"] },
+    "LogSource": { "type": "string", "enum": ["daemon", "citrus"] },
+    "CoreUpdateTarget": { "type": "string", "enum": ["core", "ui", "geo"] },
+    "CoreUpdateChannel": { "type": "string", "enum": ["release", "main", "dev"] },
+    "CoreUpdateState": { "type": "string", "enum": ["started", "done", "failed"] },
+
+    "AppRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "user_id"],
+      "properties": {
+        "package": { "$ref": "#/$defs/PackageName" },
+        "user_id": { "$ref": "#/$defs/UserId" }
+      }
+    },
+    "LockedApp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "user_id", "allow_trusted_home"],
+      "properties": {
+        "package": { "$ref": "#/$defs/PackageName" },
+        "user_id": { "$ref": "#/$defs/UserId" },
+        "allow_trusted_home": { "type": "boolean", "description": "May use wlan directly while the device is on a trusted Wi-Fi (SSID and BSSID both match, Wi-Fi is the default route). Cellular is never allowed." }
+      }
+    },
+    "TrustedWifi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ssid", "bssid", "label"],
+      "properties": {
+        "ssid": { "type": "string", "minLength": 1, "maxLength": 32, "description": "UTF-8, at most 32 bytes." },
+        "bssid": { "$ref": "#/$defs/Bssid" },
+        "label": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "SplitSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "apps"],
+      "properties": {
+        "mode": { "$ref": "#/$defs/SplitMode" },
+        "apps": { "type": "array", "maxItems": 4096, "items": { "$ref": "#/$defs/AppRef" } }
+      }
+    },
+    "GuardSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "locked"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "locked": { "type": "array", "maxItems": 4096, "items": { "$ref": "#/$defs/LockedApp" } }
+      }
+    },
+    "AutomationSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pause_on_trusted_wifi"],
+      "properties": {
+        "pause_on_trusted_wifi": { "type": "boolean", "description": "Pause the proxy (state paused) while connected to a trusted Wi-Fi; locked apps keep their guard rules." }
+      }
+    },
+    "HotspotSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy"],
+      "properties": { "policy": { "$ref": "#/$defs/HotspotPolicy" } }
+    },
+    "DnsSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reject_dot_853"],
+      "properties": {
+        "reject_dot_853": { "type": "boolean", "default": true, "description": "Reject TCP/853 (DNS over TLS) so Android's Private DNS in automatic mode falls back to port 53, which the DNS plane captures; otherwise netd's DoT carries every app's lookups, locked apps included, past the proxy. The daemon applies it only while Private DNS is off or automatic: in hostname mode DoT has no fallback and the rule would cut DNS off, so the daemon leaves TCP/853 alone and the app warns that lookups bypass the proxy. The reject lives only in the running proxy (satsuma_proxy): with the proxy stopped, paused or in failsafe nothing captures port 53, so rejecting DoT then would only push every app to plain DNS. Never changes settings global private_dns_mode." }
+      }
+    },
+    "Ipv6Settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proxy", "leak_prevention", "exclude_ifaces"],
+      "properties": {
+        "proxy": { "type": "boolean", "description": "Proxy IPv6 as well (dual-stack data plane) when the kernel supports it." },
+        "leak_prevention": { "type": "boolean", "description": "Reject non-loopback IPv6 of proxied app uids (uid % 100000 >= 10000) that the proxy does not carry. System uids 0..9999 (IMS, VoLTE, VoWiFi) are never touched." },
+        "exclude_ifaces": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/InterfacePattern" } }
+      }
+    },
+    "TunSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stack", "congestion_controller"],
+      "properties": {
+        "stack": { "$ref": "#/$defs/TunStack" },
+        "congestion_controller": { "$ref": "#/$defs/CongestionController" }
+      }
+    },
+    "DesyncSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "method", "domains"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "method": { "$ref": "#/$defs/DesyncMethod" },
+        "domains": { "type": "array", "maxItems": 1024, "items": { "$ref": "#/$defs/Domain" }, "description": "Domain suffixes routed through the satsuma-desync outbound ahead of the profile rules." }
+      }
+    },
+    "CoreSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["log_level", "ca_roots", "bittorrent_direct", "desync"],
+      "properties": {
+        "log_level": { "$ref": "#/$defs/LogLevel" },
+        "ca_roots": { "$ref": "#/$defs/CaRoots" },
+        "bittorrent_direct": { "type": "boolean", "description": "Enable the Citrus BitTorrent sniffer and send PROTOCOL,bittorrent traffic DIRECT." },
+        "desync": { "$ref": "#/$defs/DesyncSettings" }
+      }
+    },
+    "Settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "autostart", "mode", "active_profile_id", "split", "guard", "trusted_wifi", "automation", "hotspot", "dns", "ipv6", "tun", "core"],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 0 },
+        "autostart": { "type": "boolean", "description": "Start the proxy when the daemon starts at boot." },
+        "mode": { "$ref": "#/$defs/ProxyMode" },
+        "active_profile_id": { "type": "string", "pattern": "^([a-z0-9-]{1,64})?$" },
+        "split": { "$ref": "#/$defs/SplitSettings" },
+        "guard": { "$ref": "#/$defs/GuardSettings" },
+        "trusted_wifi": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/TrustedWifi" } },
+        "automation": { "$ref": "#/$defs/AutomationSettings" },
+        "hotspot": { "$ref": "#/$defs/HotspotSettings" },
+        "dns": { "$ref": "#/$defs/DnsSettings" },
+        "ipv6": { "$ref": "#/$defs/Ipv6Settings" },
+        "tun": { "$ref": "#/$defs/TunSettings" },
+        "core": { "$ref": "#/$defs/CoreSettings" }
+      }
+    },
+    "SettingsUpdateParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["settings"],
+      "properties": { "settings": { "$ref": "#/$defs/Settings" } }
+    },
+
+    "Capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nftables", "nft_tproxy", "nft_socket", "iptables_restore", "ip6tables_restore", "xt_tproxy", "ipv6", "tun_device", "kernel_release"],
+      "properties": {
+        "nftables": { "type": "boolean" },
+        "nft_tproxy": { "type": "boolean" },
+        "nft_socket": { "type": "boolean" },
+        "iptables_restore": { "type": "boolean" },
+        "ip6tables_restore": { "type": "boolean" },
+        "xt_tproxy": { "type": "boolean" },
+        "ipv6": { "type": "boolean" },
+        "tun_device": { "type": "boolean" },
+        "kernel_release": { "type": "string" }
+      }
+    },
+    "DaemonInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "commit", "api_version", "pid", "started_at", "age_key_configured"],
+      "properties": {
+        "version": { "type": "string" },
+        "commit": { "type": "string" },
+        "api_version": { "const": 1 },
+        "pid": { "type": "integer" },
+        "started_at": { "$ref": "#/$defs/Timestamp" },
+        "age_key_configured": { "type": "boolean", "description": "An age identity is stored (secrets.set_age_key), so age-encrypted profiles can be decrypted." }
+      }
+    },
+    "CitrusInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["running", "ready", "pid", "version", "core", "restarts", "last_exit", "controller_addr"],
+      "properties": {
+        "running": { "type": "boolean" },
+        "ready": { "type": "boolean", "description": "GET /readyz answered 200 and a DNS probe through the core succeeded." },
+        "pid": { "type": "integer", "description": "0 when not running." },
+        "version": { "type": "string", "description": "From GET /version; empty before the first start." },
+        "core": { "type": "string", "description": "GET /version core field: citrus (mihomo when missing)." },
+        "restarts": { "type": "integer", "description": "Automatic restarts since the last manual start." },
+        "last_exit": { "type": "string", "description": "Human-readable last exit status, empty if none." },
+        "controller_addr": { "type": "string", "description": "127.0.0.1:957" }
+      }
+    },
+    "EngineInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["backend", "capabilities"],
+      "properties": {
+        "backend": { "$ref": "#/$defs/NetBackend" },
+        "capabilities": { "$ref": "#/$defs/Capabilities" }
+      }
+    },
+    "LockedAppStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "user_id", "uid", "allow_trusted_home", "resolved"],
+      "properties": {
+        "package": { "$ref": "#/$defs/PackageName" },
+        "user_id": { "$ref": "#/$defs/UserId" },
+        "uid": { "type": "integer", "description": "user_id * 100000 + app_id; 0 when not installed for that user." },
+        "allow_trusted_home": { "type": "boolean" },
+        "resolved": { "type": "boolean" }
+      }
+    },
+    "GuardStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "active", "locked", "trusted_home_active", "active_tun_ifaces", "blocked_packets", "blocked_bytes", "updated_at"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "active": { "type": "boolean", "description": "The inet satsuma_guard table (or its iptables chains) is present in the kernel." },
+        "locked": { "type": "array", "items": { "$ref": "#/$defs/LockedAppStatus" } },
+        "trusted_home_active": { "type": "boolean", "description": "wlan is in @trusted_home_ifaces right now." },
+        "active_tun_ifaces": { "type": "array", "items": { "type": "string" } },
+        "blocked_packets": { "type": "integer", "minimum": 0 },
+        "blocked_bytes": { "type": "integer", "minimum": 0 },
+        "updated_at": { "$ref": "#/$defs/Timestamp" }
+      }
+    },
+    "NetworkSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default_iface", "wifi_ssid", "on_trusted_wifi", "hotspot_active"],
+      "properties": {
+        "default_iface": { "type": "string" },
+        "wifi_ssid": { "type": "string" },
+        "on_trusted_wifi": { "type": "boolean" },
+        "hotspot_active": { "type": "boolean" }
+      }
+    },
+    "ProfileRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ProfileId" },
+        "name": { "type": "string" }
+      }
+    },
+    "DaemonStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "state_since", "mode", "effective_mode", "reason", "daemon", "citrus", "engine", "guard", "network", "active_profile"],
+      "properties": {
+        "state": { "$ref": "#/$defs/DaemonState" },
+        "state_since": { "$ref": "#/$defs/Timestamp" },
+        "mode": { "$ref": "#/$defs/ProxyMode" },
+        "effective_mode": { "oneOf": [{ "$ref": "#/$defs/ProxyMode" }, { "type": "null" }], "description": "What is applied right now (redirect when tproxy was asked for but the kernel lacks TPROXY); null unless running." },
+        "reason": { "type": "string", "description": "Why the daemon is in failsafe, paused or restarting; empty otherwise." },
+        "daemon": { "$ref": "#/$defs/DaemonInfo" },
+        "citrus": { "$ref": "#/$defs/CitrusInfo" },
+        "engine": { "$ref": "#/$defs/EngineInfo" },
+        "guard": { "$ref": "#/$defs/GuardStatus" },
+        "network": { "$ref": "#/$defs/NetworkSummary" },
+        "active_profile": { "oneOf": [{ "$ref": "#/$defs/ProfileRef" }, { "type": "null" }] }
+      }
+    },
+
+    "DefaultRoute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["iface", "gateway"],
+      "properties": {
+        "iface": { "type": "string" },
+        "gateway": { "type": "string", "description": "Empty for point-to-point links." }
+      }
+    },
+    "WifiInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["iface", "ssid", "bssid", "default_route"],
+      "properties": {
+        "iface": { "type": "string" },
+        "ssid": { "type": "string" },
+        "bssid": { "$ref": "#/$defs/Bssid" },
+        "default_route": { "type": "boolean", "description": "Wi-Fi carries the default route (validated network)." }
+      }
+    },
+    "NetInterface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "index", "kind", "up", "mtu", "addrs"],
+      "properties": {
+        "name": { "type": "string" },
+        "index": { "type": "integer" },
+        "kind": { "$ref": "#/$defs/InterfaceKind" },
+        "up": { "type": "boolean" },
+        "mtu": { "type": "integer" },
+        "addrs": { "type": "array", "items": { "$ref": "#/$defs/Cidr" } }
+      }
+    },
+    "HotspotInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["active", "ifaces", "cidrs"],
+      "properties": {
+        "active": { "type": "boolean" },
+        "ifaces": { "type": "array", "items": { "type": "string" } },
+        "cidrs": { "type": "array", "items": { "$ref": "#/$defs/Cidr" } }
+      }
+    },
+    "PrivateDns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "hostname"],
+      "properties": {
+        "mode": { "$ref": "#/$defs/PrivateDnsMode" },
+        "hostname": { "type": "string" }
+      }
+    },
+    "NetworkSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["taken_at", "default_v4", "default_v6", "wifi", "interfaces", "hotspot", "dns_servers", "private_dns"],
+      "properties": {
+        "taken_at": { "$ref": "#/$defs/Timestamp" },
+        "default_v4": { "oneOf": [{ "$ref": "#/$defs/DefaultRoute" }, { "type": "null" }] },
+        "default_v6": { "oneOf": [{ "$ref": "#/$defs/DefaultRoute" }, { "type": "null" }] },
+        "wifi": { "oneOf": [{ "$ref": "#/$defs/WifiInfo" }, { "type": "null" }], "description": "null when Wi-Fi is not connected, or when its BSSID is unknown or redacted (02:00:00:00:00:00): such a network can never match a trusted one." },
+        "interfaces": { "type": "array", "items": { "$ref": "#/$defs/NetInterface" } },
+        "hotspot": { "$ref": "#/$defs/HotspotInfo" },
+        "dns_servers": { "type": "array", "items": { "$ref": "#/$defs/IpAddress" }, "description": "System upstreams that replace 'system' nameservers in the runtime config." },
+        "private_dns": { "$ref": "#/$defs/PrivateDns" }
+      }
+    },
+    "NetworkReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["interface", "dns_servers", "private_dns"],
+      "properties": {
+        "interface": { "$ref": "#/$defs/InterfaceName", "description": "LinkProperties.interfaceName of the default network." },
+        "dns_servers": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/IpAddress" } },
+        "private_dns": { "$ref": "#/$defs/PrivateDns" }
+      }
+    },
+
+    "ProfileInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "sha256", "size_bytes", "updated_at", "active"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ProfileId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "updated_at": { "$ref": "#/$defs/Timestamp" },
+        "active": { "type": "boolean" }
+      }
+    },
+    "ProfileList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profiles"],
+      "properties": { "profiles": { "type": "array", "items": { "$ref": "#/$defs/ProfileInfo" } } }
+    },
+    "ProfileContent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["info", "content"],
+      "properties": {
+        "info": { "$ref": "#/$defs/ProfileInfo" },
+        "content": { "type": "string" }
+      }
+    },
+    "ProfilePutParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "content"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^([a-z0-9-]{1,64})?$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "content": { "type": "string", "maxLength": 8388608, "description": "Profile YAML (Citrus/mihomo format), possibly age-encrypted." }
+      }
+    },
+    "IdParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": { "id": { "$ref": "#/$defs/ProfileId" } }
+    },
+    "ValidateParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["content"],
+      "properties": { "content": { "type": "string", "maxLength": 8388608 } }
+    },
+    "ValidationResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "output", "duration_ms"],
+      "properties": {
+        "ok": { "type": "boolean" },
+        "output": { "type": "string", "description": "citrus -t output with secrets redacted, at most 64 KiB." },
+        "duration_ms": { "type": "integer", "minimum": 0 }
+      }
+    },
+
+    "InstalledPackage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "app_id", "users", "system"],
+      "properties": {
+        "package": { "$ref": "#/$defs/PackageName" },
+        "app_id": { "type": "integer", "minimum": 0, "maximum": 99999 },
+        "users": { "type": "array", "items": { "$ref": "#/$defs/UserId" } },
+        "system": { "type": "boolean" }
+      }
+    },
+    "PackageList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["packages"],
+      "properties": { "packages": { "type": "array", "items": { "$ref": "#/$defs/InstalledPackage" } } }
+    },
+
+    "LogLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time", "level", "source", "message"],
+      "properties": {
+        "time": { "$ref": "#/$defs/Timestamp" },
+        "level": { "$ref": "#/$defs/LogLevel" },
+        "source": { "$ref": "#/$defs/LogSource" },
+        "message": { "type": "string" }
+      }
+    },
+    "LogsTailParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "limit"],
+      "properties": {
+        "source": { "$ref": "#/$defs/LogSource" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 1000 }
+      }
+    },
+    "LogsTailResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lines"],
+      "properties": { "lines": { "type": "array", "items": { "$ref": "#/$defs/LogLine" } } }
+    },
+    "CitrusCredentials": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["controller_url", "secret", "ui_url"],
+      "properties": {
+        "controller_url": { "type": "string", "description": "http://127.0.0.1:957" },
+        "secret": { "type": "string", "description": "Bearer secret of the Citrus controller. Clients keep it in memory only. WebSockets use POST /auth/ws-ticket, never ?token=." },
+        "ui_url": { "type": "string", "description": "http://127.0.0.1:957/ui/ (zashboard)" }
+      }
+    },
+    "CoreUpdateParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "channel"],
+      "properties": {
+        "target": { "$ref": "#/$defs/CoreUpdateTarget" },
+        "channel": { "$ref": "#/$defs/CoreUpdateChannel" }
+      }
+    },
+    "CoreUpdateResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["started", "message"],
+      "properties": {
+        "started": { "type": "boolean" },
+        "message": { "type": "string" }
+      }
+    },
+    "CoreUpdateProgress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "state", "message"],
+      "properties": {
+        "target": { "$ref": "#/$defs/CoreUpdateTarget" },
+        "state": { "$ref": "#/$defs/CoreUpdateState" },
+        "message": { "type": "string" }
+      }
+    },
+    "AgeKeyParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key"],
+      "properties": { "key": { "type": "string", "pattern": "^(AGE-SECRET-KEY-1[0-9A-Z]{58})?$" } }
+    },
+    "AgeKeyResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["configured"],
+      "properties": { "configured": { "type": "boolean" } }
+    },
+    "AuthIssueParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package"],
+      "properties": { "package": { "$ref": "#/$defs/PackageName" } }
+    },
+    "AuthGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["port", "token", "app_id", "expires_at"],
+      "properties": {
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "token": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" },
+        "app_id": { "type": "integer", "minimum": 10000, "maximum": 99999 },
+        "expires_at": { "$ref": "#/$defs/Timestamp" }
+      }
+    },
+
+    "CitrusEvent": {
+      "type": "object",
+      "description": "An event of the Citrus GET /events stream forwarded as is (types config.reload, provider.update, chain.health, inbound.state, dropped and others).",
+      "required": ["type", "time"],
+      "properties": {
+        "type": { "type": "string" },
+        "time": { "$ref": "#/$defs/Timestamp" },
+        "data": { "type": "object" }
+      }
+    },
+    "Dropped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count"],
+      "properties": { "count": { "type": "integer", "minimum": 1 } }
+    },
+    "DaemonEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "time", "data"],
+      "properties": {
+        "type": { "type": "string", "enum": ["status.changed", "settings.changed", "network.changed", "guard.changed", "profiles.changed", "log", "citrus.event", "core.update", "dropped"] },
+        "time": { "$ref": "#/$defs/Timestamp" },
+        "data": { "type": "object", "description": "Payload per x-events." }
+      }
+    },
+
+    "RpcRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["jsonrpc", "id", "method"],
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": { "type": "integer" },
+        "method": { "type": "string" },
+        "params": { "type": "object" }
+      }
+    },
+    "RpcErrorData": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reason": { "type": "string" },
+        "revision": { "type": "integer" },
+        "output": { "type": "string" }
+      }
+    },
+    "RpcError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "integer" },
+        "message": { "type": "string" },
+        "data": { "$ref": "#/$defs/RpcErrorData" }
+      }
+    },
+    "RpcResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["jsonrpc", "id"],
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": { "type": ["integer", "null"] },
+        "result": {},
+        "error": { "$ref": "#/$defs/RpcError" }
+      },
+      "oneOf": [{ "required": ["result"] }, { "required": ["error"] }]
+    }
+  }
+}

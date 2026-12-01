@@ -1,0 +1,74 @@
+{
+  "revision": 7,
+  "autostart": true,
+  "mode": "tproxy",
+  "active_profile_id": "home-sub",
+  "split": {
+    "mode": "exclude",
+    "apps": [
+      {
+        "package": "com.android.vending",
+        "user_id": 0
+      },
+      {
+        "package": "ru.sberbankmobile",
+        "user_id": 10
+      }
+    ]
+  },
+  "guard": {
+    "enabled": true,
+    "locked": [
+      {
+        "package": "org.telegram.messenger",
+        "user_id": 0,
+        "allow_trusted_home": true
+      },
+      {
+        "package": "com.whatsapp",
+        "user_id": 10,
+        "allow_trusted_home": false
+      }
+    ]
+  },
+  "trusted_wifi": [
+    {
+      "ssid": "Home 5G",
+      "bssid": "a4:2b:b0:01:02:03",
+      "label": "Дом"
+    }
+  ],
+  "automation": {
+    "pause_on_trusted_wifi": false
+  },
+  "hotspot": {
+    "policy": "proxy"
+  },
+  "dns": {
+    "reject_dot_853": true
+  },
+  "ipv6": {
+    "proxy": false,
+    "leak_prevention": true,
+    "exclude_ifaces": [
+      "rmnet_ims*"
+    ]
+  },
+  "tun": {
+    "stack": "mips",
+    "congestion_controller": "bbr"
+  },
+  "core": {
+    "log_level": "warning",
+    "ca_roots": "both",
+    "bittorrent_direct": true,
+    "desync": {
+      "enabled": true,
+      "method": "tlsrec",
+      "domains": [
+        "youtube.com",
+        "googlevideo.com"
+      ]
+    }
+  }
+}

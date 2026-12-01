@@ -1,0 +1,72 @@
+# A subscription written for a desktop client.
+mixed-port: 7890
+socks-port: 7891
+allow-lan: true
+bind-address: "*"
+mode: rule
+log-level: debug
+ipv6: true
+secret: hunter2
+external-controller: 0.0.0.0:9090
+external-ui: /usr/share/metacubexd
+external-ui-name: xd
+interface-name: eth0
+routing-mark: 6666
+listeners:
+  - name: lan-mixed
+    type: mixed
+    port: 7892
+    listen: 0.0.0.0
+tun:
+  enable: true
+  stack: gvisor
+  device: utun9
+  auto-route: true
+  auto-redirect: true
+  include-package:
+    - com.example
+  udp-timeout: 120
+  endpoint-independent-nat: true
+iptables:
+  enable: true
+  inbound-interface: lo
+ntp:
+  enable: true
+  server: time.apple.com
+  write-to-system: true
+  allow-unsafe-write-to-system: true
+dns-defaults: &dns-defaults
+  enable: false
+  enhanced-mode: fake-ip
+dns:
+  <<: *dns-defaults
+  ipv6: true
+  listen: 0.0.0.0:53
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+  default-nameserver:
+    - system
+    - 223.5.5.5
+  nameserver:
+    - https://1.1.1.1/dns-query # DoH by address
+    - dhcp://system
+  proxy-server-nameserver: system://
+  nameserver-policy:
+    "geosite:private": system
+    "+.example.com":
+      - 8.8.8.8
+      - system
+proxies:
+  - name: nl-1
+    type: vless
+    server: nl.example.com
+    port: 443
+    uuid: 00000000-0000-0000-0000-000000000000
+proxy-groups:
+  - name: PROXY
+    type: select
+    proxies: [nl-1, DIRECT]
+rules:
+  - GEOIP,private,DIRECT
+  - MATCH,PROXY

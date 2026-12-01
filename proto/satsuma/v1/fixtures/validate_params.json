@@ -1,0 +1,3 @@
+{
+  "content": "mode: rule\nrules:\n  - MATCH,DIRECT\n"
+}

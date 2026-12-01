@@ -1,0 +1,20 @@
+Current wifi mode: 1
+mScanningEnabled: true
+Verbose logging is off
+Stay-awake conditions: 0
+mInIdleMode false
+mScanPending false
+SupplicantStaIfaceHalAidlImpl
+mVerboseLoggingEnabled=false
+...
+Dump of ClientModeImpl id=4211
+mLastNetworkId 3
+mLastBssid a4:2b:b0:01:02:03
+mLastSignalLevel 4
+mLastTxKbps 866000
+mLastRxKbps 780000
+mOperationalMode 1
+mWifiInfo SSID: "Home 5G", BSSID: a4:2b:b0:01:02:03, MAC: 6e:12:9a:44:01:7c, IP: /192.168.1.23, Security type: 2, Supplicant state: COMPLETED, Wi-Fi standard: 11ac, RSSI: -48, Link speed: 866Mbps, Tx Link speed: 866Mbps, Max Supported Tx Link speed: 866Mbps, Rx Link speed: 780Mbps, Max Supported Rx Link speed: 866Mbps, Frequency: 5180MHz, Net ID: 3, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>
+mDhcpResultsParcelable baseConfiguration IP address 192.168.1.23/24 Gateway 192.168.1.1  DNS servers: [ 192.168.1.1 ] Domains lan leaseDuration 43200mtu 0serverAddress 192.168.1.1serverHostName vendorInfo null
+mLinkProperties {InterfaceName: wlan0 LinkAddresses: [ fe80::6c12:9aff:fe44:17c/64,192.168.1.23/24 ] DnsAddresses: [ /192.168.1.1 ] Domains: lan MTU: 0 ServerAddress: /192.168.1.1 TcpBufferSizes: 524288,1048576,2097152,262144,524288,1048576 Routes: [ fe80::/64 -> :: wlan0 mtu 0,192.168.1.0/24 -> 0.0.0.0 wlan0 mtu 0,0.0.0.0/0 -> 192.168.1.1 wlan0 mtu 0 ]}
+mLastDriverRoamAttempt 0

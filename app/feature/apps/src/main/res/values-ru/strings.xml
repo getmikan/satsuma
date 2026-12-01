@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_title">Приложения</string>
+    <string name="apps_tab_split">Раздельное туннелирование</string>
+    <string name="apps_tab_lock">Anti-Leak Lock</string>
+    <string name="apps_split_all">Все</string>
+    <string name="apps_split_include">Только выбранные</string>
+    <string name="apps_split_exclude">Кроме выбранных</string>
+    <string name="apps_split_all_hint">Все приложения идут через прокси. Выберите режим выше, чтобы отметить приложения.</string>
+    <string name="apps_split_include_hint">Через прокси идут только отмеченные приложения.</string>
+    <string name="apps_split_exclude_hint">Через прокси идут все приложения, кроме отмеченных.</string>
+    <string name="apps_split_app">Направлять %1$s по правилам прокси</string>
+    <string name="apps_lock_enabled">Anti-Leak Lock</string>
+    <string name="apps_lock_summary">Приложение под замком выходит в сеть только через прокси, даже пока прокси остановлен или перезапускается.</string>
+    <string name="apps_lock_home_hint">«Дом»: приложение под замком может выходить в сеть напрямую через доверенный домашний Wi-Fi, если совпали и имя сети, и точка доступа. Точка доступа поблизости может выдать себя за доверенную сеть с тем же именем и адресом, поэтому «Дом» снижает защиту ради удобства. Мобильная сеть доверенной не бывает.</string>
+    <string name="apps_lock_private_dns_warning">Частный DNS задан именем хоста провайдера. В этом режиме Android отправляет все DNS-запросы этому провайдеру через порт 853 мимо прокси, в том числе запросы приложений под замком. Чтобы запросы шли через прокси, выберите для частного DNS режим «Автоматически» или «Отключено».</string>
+    <string name="apps_lock_home_short">Дом</string>
+    <string name="apps_lock_app">Замок для %1$s</string>
+    <string name="apps_trusted_title">Доверенный домашний Wi-Fi</string>
+    <string name="apps_trusted_none">Доверенных сетей пока нет</string>
+    <string name="apps_trusted_list">Доверенные: %1$s</string>
+    <string name="apps_search">Поиск приложений</string>
+    <string name="apps_show_system">Системные</string>
+    <string name="apps_empty_title">Нет подходящих приложений</string>
+    <string name="apps_empty_body">Измените поиск или покажите системные приложения.</string>
+    <string name="apps_user_personal">Личные</string>
+    <string name="apps_user_profile">Рабочий профиль</string>
+    <string name="apps_user_other">Пользователь %1$d</string>
+    <plurals name="apps_section">
+        <item quantity="one">%1$s: %2$d приложение</item>
+        <item quantity="few">%1$s: %2$d приложения</item>
+        <item quantity="many">%1$s: %2$d приложений</item>
+        <item quantity="other">%1$s: %2$d приложения</item>
+    </plurals>
+</resources>

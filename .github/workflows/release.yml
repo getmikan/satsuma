@@ -1,0 +1,219 @@
+# Tag vX.Y.Z (or vX.Y.Z-beta.N, published as a pre-release) to build and publish:
+# satsuma-module-vX.Y.Z.zip, the signed Satsuma-vX.Y.Z.apk, update.json for the module's
+# updateJson, changelog.md and SHA256SUMS.
+# Every action is pinned to a commit SHA (the tag is in the comment); bump both together.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  GO_VERSION: "1.26.11"
+  GOTOOLCHAIN: local
+  GOFLAGS: -mod=readonly
+
+jobs:
+  version:
+    name: Version from the tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.parse.outputs.version }}
+      code: ${{ steps.parse.outputs.code }}
+      prerelease: ${{ steps.parse.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: parse
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=${TAG#v}
+          code=$(sh scripts/version-code.sh "$version")
+          case $version in *-*) prerelease=true ;; *) prerelease=false ;; esac
+          {
+            echo "version=$version"
+            echo "code=$code"
+            echo "prerelease=$prerelease"
+          } >>"$GITHUB_OUTPUT"
+
+  module:
+    name: Module zip
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: package-module.sh
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: sh scripts/package-module.sh "$VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-module
+          path: dist/satsuma-module-v${{ needs.version.outputs.version }}.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  # Gradle runs third-party plugins and dependencies; none of them ever sees
+  # the signing key, which only the sign job below holds.
+  apk:
+    name: Release APK (unsigned)
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - name: assembleRelease
+        working-directory: app
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          CODE: ${{ needs.version.outputs.code }}
+        run: ./gradlew assembleRelease -Psatsuma.versionName="$VERSION" -Psatsuma.versionCode="$CODE" --no-daemon --stacktrace
+      - name: Collect the unsigned APK
+        run: |
+          apk=$(find app/build/outputs/apk/release -name '*-unsigned.apk' | head -n 1)
+          if [ -z "$apk" ]; then
+            echo "::error::no unsigned release APK was built"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$apk" dist/satsuma-release-unsigned.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-unsigned
+          path: dist/satsuma-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  # Signing checks out nothing and runs no third-party action: only zipalign
+  # and apksigner of the runner's Android SDK touch the key.
+  sign:
+    name: Signed APK
+    needs: [version, apk]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apk-unsigned
+          path: unsigned
+      # The keystore exists only in the runner's temporary directory and only for this job.
+      - name: Keystore from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SATSUMA_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::secret SATSUMA_KEYSTORE_BASE64 is not set; a release APK must be signed"
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode >"$RUNNER_TEMP/satsuma-release.jks"
+      # Passwords reach apksigner through the environment, never its command line.
+      - name: zipalign and apksigner
+        env:
+          SATSUMA_KEYSTORE_PASSWORD: ${{ secrets.SATSUMA_KEYSTORE_PASSWORD }}
+          SATSUMA_KEY_ALIAS: ${{ secrets.SATSUMA_KEY_ALIAS }}
+          SATSUMA_KEY_PASSWORD: ${{ secrets.SATSUMA_KEY_PASSWORD }}
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          mkdir -p dist
+          "$tools/zipalign" -f -P 16 4 unsigned/satsuma-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/satsuma-release.jks" --ks-key-alias "$SATSUMA_KEY_ALIAS" \
+            --ks-pass env:SATSUMA_KEYSTORE_PASSWORD --key-pass env:SATSUMA_KEY_PASSWORD \
+            --out "dist/Satsuma-v$VERSION.apk" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" verify --verbose --print-certs "dist/Satsuma-v$VERSION.apk"
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/satsuma-release.jks" "$RUNNER_TEMP/aligned.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-apk
+          path: dist/Satsuma-v${{ needs.version.outputs.version }}.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: GitHub release
+    needs: [version, module, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      CODE: ${{ needs.version.outputs.code }}
+      PRERELEASE: ${{ needs.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: dist
+      - name: changelog.md
+        run: |
+          previous=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          {
+            echo "## Satsuma $VERSION"
+            echo
+            git log --no-merges --format='- %s' "${previous:+$previous..}$GITHUB_REF_NAME"
+          } >dist/changelog.md
+      # Magisk, KernelSU and APatch read this through updateJson in module.prop
+      # (releases/latest/download/update.json, so pre-releases never reach it).
+      - name: update.json
+        run: |
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          cat >dist/update.json <<EOF
+          {
+            "version": "v$VERSION",
+            "versionCode": $CODE,
+            "zipUrl": "$base/satsuma-module-v$VERSION.zip",
+            "changelog": "$base/changelog.md"
+          }
+          EOF
+      - name: SHA256SUMS
+        working-directory: dist
+        run: sha256sum "satsuma-module-v$VERSION.zip" "Satsuma-v$VERSION.apk" update.json changelog.md >SHA256SUMS
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -- --verify-tag --title "Satsuma $VERSION" --notes-file dist/changelog.md
+          if [ "$PRERELEASE" = true ]; then set -- "$@" --prerelease; fi
+          gh release create "$GITHUB_REF_NAME" "$@" \
+            "dist/satsuma-module-v$VERSION.zip" "dist/Satsuma-v$VERSION.apk" \
+            dist/update.json dist/changelog.md dist/SHA256SUMS

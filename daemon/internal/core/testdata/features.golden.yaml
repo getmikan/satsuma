@@ -1,0 +1,69 @@
+proxies:
+  - name: de-1
+    type: trojan
+    server: de.example.com
+    port: 443
+    password: secret
+  - name: satsuma-desync
+    type: desync
+    fake:
+      ttl: 4
+      auto-ttl: {}
+      randomize: true
+sniffer:
+  enable: true
+  sniff:
+    TLS:
+      ports: [443]
+    BitTorrent: {}
+profile:
+  store-selected: true
+  store-fake-ip: true
+tls:
+  ca-roots: system
+  custom-certifactes: []
+rules:
+  - PROTOCOL,bittorrent,DIRECT
+  - DOMAIN-SUFFIX,youtube.com,satsuma-desync
+  - DOMAIN-SUFFIX,googlevideo.com,satsuma-desync
+  - DOMAIN-SUFFIX,ru,DIRECT
+  - MATCH,de-1
+log-level: warning
+log-format: json
+ipv6: false
+iptables:
+  enable: false
+ntp:
+  write-to-system: false
+external-controller: 127.0.0.1:957
+external-controller-unix: /data/adb/satsuma/run/citrus.sock
+external-controller-allow-insecure: false
+external-controller-allow-legacy-websocket-token: false
+health-without-auth: false
+external-ui: ui/zashboard
+external-ui-url: https://github.com/Zephyruso/zashboard/releases/download/v3.30.0/dist-no-fonts.zip
+external-ui-sha256: ec794e7c4daf4c839ecbc0a1292fdaf7bc7a6e3e4a4ce284db2b32379145c278
+dns:
+  enable: true
+  listen: '[::]:953'
+  ipv6: false
+  enhanced-mode: redir-host
+  nameserver:
+    - 192.168.1.1
+    - 2a02:6b8::feed:ff
+  default-nameserver:
+    - 192.168.1.1
+    - 2a02:6b8::feed:ff
+tun:
+  enable: false
+  auto-redirect: false
+listeners:
+  - name: satsuma-tproxy
+    type: tproxy
+    listen: '::'
+    port: 954
+    udp: true
+  - name: satsuma-redir
+    type: redir
+    listen: '::'
+    port: 955
