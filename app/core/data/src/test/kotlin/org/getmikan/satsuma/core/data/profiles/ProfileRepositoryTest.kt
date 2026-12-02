@@ -61,7 +61,7 @@ class ProfileRepositoryTest {
 
     @BeforeTest
     fun setUp() {
-        server.start(InetAddress.getByName("127.0.0.1"), 0)
+        server.start(InetAddress.getByName(LOOPBACK), 0)
         val context = ApplicationProvider.getApplicationContext<Context>()
         database = Room.inMemoryDatabaseBuilder(context, SatsumaDatabase::class.java).allowMainThreadQueries().build()
     }
@@ -91,7 +91,13 @@ class ProfileRepositoryTest {
         )
     }
 
-    private fun subscriptionUrl(path: String = "/sub/secret-token") = server.url(path).toString()
+    /**
+     * MockWebServer names its host by a reverse lookup: "localhost" on Linux, "127.0.0.1" on
+     * Windows. The URL keeps the address the server listens on, so the host the profile is named
+     * after is the same on every machine.
+     */
+    private fun subscriptionUrl(path: String = "/sub/secret-token") =
+        server.url(path).newBuilder().host(LOOPBACK).build().toString()
 
     @Test
     fun aNewSubscriptionKeepsItsSourceIntervalAndQuota() = runTest {
@@ -101,7 +107,7 @@ class ProfileRepositoryTest {
 
         val row = assertNotNull(database.profileDao().get(info.id))
         assertEquals(ProfileSource.SUBSCRIPTION, row.source)
-        assertEquals("127.0.0.1", info.name, "no name and no file name: the host")
+        assertEquals(LOOPBACK, info.name, "no name and no file name: the host")
         assertEquals(12, row.autoUpdateHours, "the panel's interval")
         assertEquals(100L, row.usage?.total)
         assertEquals(clock.now, row.lastSuccessAt)
@@ -115,7 +121,7 @@ class ProfileRepositoryTest {
 
         repository.profiles().test(timeout = FLOW_TIMEOUT) {
             val subscription = assertNotNull(awaitItem().single().subscription)
-            assertEquals("127.0.0.1", subscription.host)
+            assertEquals(LOOPBACK, subscription.host)
             assertEquals(6, subscription.autoUpdateHours)
             assertTrue("secret-token" !in subscription.toString())
             cancelAndIgnoreRemainingEvents()
@@ -226,3 +232,5 @@ class ProfileRepositoryTest {
  * can take several seconds under a parallel build, well past Turbine's 3 s default.
  */
 private val FLOW_TIMEOUT = 15.seconds
+
+private const val LOOPBACK = "127.0.0.1"

@@ -136,8 +136,9 @@ jobs:
             app/gradle/wrapper/gradle-wrapper.properties
             app/**/*.gradle.kts
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      # --continue: one run reports every module that fails, not only the first.
       - name: Unit tests, debug APK, lint
-        run: ./gradlew testDebugUnitTest assembleDebug lintDebug --stacktrace
+        run: ./gradlew testDebugUnitTest assembleDebug lintDebug --continue --stacktrace
       - name: Reports of a failed build
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
