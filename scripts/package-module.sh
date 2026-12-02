@@ -2,13 +2,16 @@
 # Builds dist/satsuma-module-v<version>.zip:
 #   module.prop with the version, the module scripts, the KSU WebUI (module/webroot built with npm),
 #   bin/<abi>/satsumad (arm64-v8a: GOOS=android, armeabi-v7a: static GOOS=linux, CGO_ENABLED=0),
-#   bin/<abi>/citrus and ui/zashboard, both pinned by SHA-256 in scripts/versions.env.
+#   bin/<abi>/citrus and ui/zashboard, both pinned by SHA-256 in scripts/versions.env,
+#   and app/satsuma.apk when SATSUMA_APK names one (the module installs it, see module/install-app.sh).
 # The only network access: the pinned downloads (cached in dist/cache), Go modules verified by
 # go.sum and npm packages verified by package-lock.json.
 #
 # Usage: sh scripts/package-module.sh <version>        e.g. 0.1.0 or v0.1.0
 # Environment: GO (go binary, default: go), SATSUMA_VERSION_CODE (default: from the version),
-#              SATSUMA_DOWNLOAD_CACHE (default: dist/cache), SOURCE_DATE_EPOCH (default: last commit).
+#              SATSUMA_DOWNLOAD_CACHE (default: dist/cache), SOURCE_DATE_EPOCH (default: last commit),
+#              SATSUMA_APK (the APK to bundle: the debug build in CI, the signed build for a release;
+#              default: none, the zip then carries no app).
 # shellcheck source-path=SCRIPTDIR
 set -eu
 
@@ -116,6 +119,22 @@ build_webroot() {
     say "KSU WebUI"
     npm --prefix "$webroot" ci --ignore-scripts --no-audit --no-fund
     npm --prefix "$webroot" run build
+}
+
+# The app goes in as it is: the release workflow bundles the APK it signed. Only its shape is
+# checked here, so a wrong file fails the build instead of the install on the phone.
+bundle_apk() {
+    if [ -z "${SATSUMA_APK:-}" ]; then
+        warn "SATSUMA_APK is not set: the zip carries no app"
+        return
+    fi
+    [ -f "$SATSUMA_APK" ] || die "SATSUMA_APK: no file at $SATSUMA_APK"
+    entries=$(unzip -Z1 "$SATSUMA_APK" 2>/dev/null) || die "$SATSUMA_APK is not an APK (not a zip)"
+    printf '%s\n' "$entries" | grep -qx AndroidManifest.xml || die "$SATSUMA_APK has no AndroidManifest.xml"
+    printf '%s\n' "$entries" | grep -qx 'classes.dex' || die "$SATSUMA_APK has no classes.dex"
+    say "app $(basename -- "$SATSUMA_APK")"
+    mkdir -p "$stage/app"
+    cp "$SATSUMA_APK" "$stage/app/satsuma.apk"
 }
 
 # Copies files of src (relative paths on stdin) into dst.
@@ -237,6 +256,7 @@ main() {
     build_webroot
     copy_webroot
     copy_module_files
+    bundle_apk
     sh "$here/check-module.sh" "$stage"
     epoch=$(build_epoch)
     normalize_tree "$epoch"

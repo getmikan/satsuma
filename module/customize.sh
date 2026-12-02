@@ -1,7 +1,9 @@
 # Sourced by the module installer of Magisk, KernelSU and APatch, which set
-# MODPATH, ARCH and API and provide ui_print, abort and set_perm. It installs
-# satsumad and the Citrus core into /data/adb/satsuma and keeps the state
-# (settings, profiles, the age key) of an earlier install.
+# MODPATH, ARCH, API and BOOTMODE and provide ui_print, abort and set_perm. It
+# installs satsumad and the Citrus core into /data/adb/satsuma, keeps the state
+# (settings, profiles, the age key) of an earlier install, installs the app
+# that comes in the zip and puts an update to work without a reboot where the
+# root manager allows it (live-update.sh).
 # shellcheck shell=sh
 
 SATSUMA=/data/adb/satsuma
@@ -35,6 +37,7 @@ make_dir "$SATSUMA/state/profiles" 0700 0
 make_dir "$SATSUMA/citrus" 0750 "$CORE_GID"
 make_dir "$SATSUMA/citrus/ui" 0750 "$CORE_GID"
 make_dir "$SATSUMA/logs" 0750 0
+make_dir "$SATSUMA/app" 0700 0
 
 # A new binary lands next to the old one and replaces it with one rename, so
 # a running daemon or core is never left with half a file.
@@ -63,12 +66,37 @@ if [ -f "$SATSUMA/state/settings.json" ]; then
     ui_print "- Keeping the existing settings and profiles"
 fi
 
-# The binaries live in /data/adb/satsuma; the module keeps only its scripts
-# and the WebUI.
-rm -rf "${MODPATH:?}/bin" "${MODPATH:?}/ui"
+# The app waits in /data/adb/satsuma until install-app.sh got it installed.
+if [ -f "$MODPATH/app/satsuma.apk" ]; then
+    cp -f "$MODPATH/app/satsuma.apk" "$SATSUMA/app/satsuma.apk" || abort "! Cannot copy the app"
+    chown 0:0 "$SATSUMA/app/satsuma.apk"
+    chmod 0600 "$SATSUMA/app/satsuma.apk"
+fi
+
+# The binaries and the app live in /data/adb/satsuma; the module keeps only
+# its scripts and the WebUI.
+rm -rf "${MODPATH:?}/bin" "${MODPATH:?}/ui" "${MODPATH:?}/app"
 
 set_perm_recursive "$MODPATH" 0 0 0755 0644
-for script in post-fs-data.sh service.sh action.sh uninstall.sh; do
+for script in post-fs-data.sh service.sh action.sh uninstall.sh install-app.sh live-update.sh; do
     set_perm "$MODPATH/$script" 0 0 0755
 done
-ui_print "- Satsuma is installed; it starts after the reboot"
+
+# BOOTMODE: installed from the root manager on a running Android, not from
+# recovery, where service.sh installs the app after the boot.
+if [ "$BOOTMODE" = true ]; then
+    sh "$MODPATH/install-app.sh" || true
+fi
+
+# KernelSU swaps the module in right after this script and runs
+# live-update.sh, https://kernelsu.org/guide/module.html#hot-install
+# Magisk and APatch only swap it on the next boot.
+if [ "${KSU_HAS_HOT_INSTALL:-false}" = true ]; then
+    export MODULE_HOT_INSTALL_REQUEST=true
+    export MODULE_HOT_RUN_SCRIPT=live-update.sh
+    ui_print "- KernelSU applies this version right away: no reboot needed"
+elif [ "$BOOTMODE" = true ]; then
+    sh "$MODPATH/live-update.sh" --restart-only
+else
+    ui_print "- Satsuma is installed; it starts after the reboot"
+fi

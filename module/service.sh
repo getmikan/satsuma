@@ -7,6 +7,8 @@ MODDIR=${0%/*}
 SATSUMA=/data/adb/satsuma
 DAEMON=$SATSUMA/bin/satsumad
 STDERR_LOG=$SATSUMA/logs/satsumad.stderr
+SUPERVISOR_PID=$SATSUMA/run/supervisor.pid
+APP_LOG=$SATSUMA/logs/install-app.log
 BOOT_POLL_SECONDS=2
 BACKOFF_MIN_SECONDS=1
 BACKOFF_MAX_SECONDS=60
@@ -64,3 +66,8 @@ until [ "$(getprop sys.boot_completed)" = 1 ]; do
     sleep "$BOOT_POLL_SECONDS"
 done
 supervise &
+# live-update.sh checks it before it starts a supervisor of its own.
+echo $! >"$SUPERVISOR_PID"
+# An app that came in the zip but could not be installed then (an install
+# from recovery, a busy package manager) is installed now.
+sh "$MODDIR/install-app.sh" >"$APP_LOG" 2>&1 &

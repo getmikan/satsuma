@@ -1,6 +1,7 @@
 # Tag vX.Y.Z (or vX.Y.Z-beta.N, published as a pre-release) to build and publish:
-# satsuma-module-vX.Y.Z.zip, the signed Satsuma-vX.Y.Z.apk, update.json for the module's
-# updateJson, changelog.md and SHA256SUMS.
+# satsuma-module-vX.Y.Z.zip with the signed APK inside, the signed Satsuma-vX.Y.Z.apk,
+# update.json for the module's updateJson, changelog.md and SHA256SUMS.
+# Debug builds never come here: ci.yml keeps them in the run's artifacts.
 # Every action is pinned to a commit SHA (the tag is in the comment); bump both together.
 name: Release
 
@@ -46,9 +47,10 @@ jobs:
             echo "prerelease=$prerelease"
           } >>"$GITHUB_OUTPUT"
 
+  # The zip carries the APK the sign job signed, so the module installs the release app.
   module:
     name: Module zip
-    needs: version
+    needs: [version, sign]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -63,10 +65,14 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-apk
+          path: signed
       - name: package-module.sh
         env:
           VERSION: ${{ needs.version.outputs.version }}
-        run: sh scripts/package-module.sh "$VERSION"
+        run: SATSUMA_APK="signed/Satsuma-v$VERSION.apk" sh scripts/package-module.sh "$VERSION"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-module
