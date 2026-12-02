@@ -24,7 +24,8 @@ import org.getmikan.satsuma.core.datastore.ProxySortOrder
 /** Top bar actions: tunnel mode, node order, providers. */
 @Composable
 internal fun ProxiesActions(state: ProxiesUiState, viewModel: ProxiesViewModel, onOpenProviders: () -> Unit) {
-    val mode = (state.overview as? LoadState.Ready)?.value?.mode
+    // The tunnel mode is the running core's; a stopped core takes the profile's.
+    val mode = (state.overview as? LoadState.Ready)?.value?.mode?.takeIf { state.coreRunning }
     if (mode != null) {
         OptionMenu(
             icon = { Icon(Icons.Outlined.Route, stringResource(R.string.proxies_mode)) },

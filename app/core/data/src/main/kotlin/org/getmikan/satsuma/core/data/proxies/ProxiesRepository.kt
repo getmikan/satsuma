@@ -2,12 +2,14 @@ package org.getmikan.satsuma.core.data.proxies
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import org.getmikan.satsuma.core.citrus.CitrusApiClient
 import org.getmikan.satsuma.core.citrus.model.ChainHealth
 import org.getmikan.satsuma.core.citrus.model.CitrusMode
 import org.getmikan.satsuma.core.citrus.model.CitrusStreamEvent
 import org.getmikan.satsuma.core.citrus.model.GroupKind
+import org.getmikan.satsuma.core.common.dispatch.AppDispatchers
 import org.getmikan.satsuma.core.common.log.Logger
 import org.getmikan.satsuma.core.data.daemon.DaemonRepository
 import org.getmikan.satsuma.core.database.profile.ProfileDao
@@ -18,13 +20,17 @@ import org.getmikan.satsuma.core.database.selection.SelectedNodeEntity
 import org.getmikan.satsuma.core.model.ProfileRef
 import org.getmikan.satsuma.core.model.api.SatsumaDaemonApi
 
-/** Groups, nodes and delays of the running core; node choices are kept per profile in Room. */
+/**
+ * Groups, nodes and delays of the running core, or of the active profile while the core is
+ * stopped; node choices are kept per profile in Room.
+ */
 class ProxiesRepository(
     private val citrus: CitrusApiClient,
     private val api: SatsumaDaemonApi,
     private val daemon: DaemonRepository,
     private val profileDao: ProfileDao,
     private val selections: SelectedNodeDao,
+    private val dispatchers: AppDispatchers,
     private val logger: Logger,
 ) {
     private val eventJson = Json { ignoreUnknownKeys = true }
@@ -35,9 +41,24 @@ class ProxiesRepository(
         return ProxyOverview(mode, ProxyGroups.ordered(proxies, mode))
     }
 
+    /**
+     * The groups of [profile] as its YAML lists them, with the nodes remembered for it: what the
+     * screen shows while the core is stopped. Null when the profile cannot be read as YAML.
+     */
+    suspend fun profileOverview(profile: ProfileRef): ProxyOverview? {
+        val content = api.profile(profile.id).content
+        val chosen = selections.forProfile(profile.id).associate { it.groupName to it.nodeName }
+        return withContext(dispatchers.default) { ProfileGroups.read(content, chosen) }
+    }
+
     /** Picks [node] in [group] and remembers it for the active profile. */
     suspend fun select(group: String, node: String) {
         citrus.selectProxy(group, node)
+        remember(group, node)
+    }
+
+    /** Remembers [node] in [group] for the active profile; the core takes it when it starts (restoreSelections). */
+    suspend fun remember(group: String, node: String) {
         val profile = activeProfile() ?: return
         profileDao.insertMissing(listOf(ProfileEntity(id = profile.id, name = profile.name, source = ProfileSource.LOCAL)))
         selections.upsert(SelectedNodeEntity(profileId = profile.id, groupName = group, nodeName = node))

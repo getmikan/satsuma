@@ -55,9 +55,21 @@ class SubscriptionDownloader(
         private val READ_TIMEOUT: Duration = Duration.ofSeconds(30)
         private val CALL_TIMEOUT: Duration = Duration.ofSeconds(60)
 
-        /** `clash.meta/<v> citrus/<v>`: panels detect Clash by the first token and Citrus by the second. */
+        /**
+         * The mihomo release the bundled Citrus is synced with (Citrus v1.0.0-beta.3, see
+         * scripts/versions.env); bump it with the core. Panels read the version after `clash.meta/`
+         * as mihomo's and leave out what an older mihomo lacks: given Citrus' own 1.0.0 there,
+         * they drop XHTTP (mihomo 1.19.22) and XHTTP uploading with GET (1.19.32).
+         */
+        const val MIHOMO_BASE = "v1.19.34"
+
+        /**
+         * `clash.meta/<mihomo base> citrus/<core>`: panels detect a mihomo client and its features by
+         * the first token and Citrus by the second. The core version is unknown before the core first
+         * ran; the mihomo base still goes out then.
+         */
         fun userAgent(coreVersion: String): String =
-            if (coreVersion.isBlank()) "clash.meta citrus" else "clash.meta/$coreVersion citrus/$coreVersion"
+            if (coreVersion.isBlank()) "clash.meta/$MIHOMO_BASE citrus" else "clash.meta/$MIHOMO_BASE citrus/$coreVersion"
 
         /** Never downgrades https to http on a redirect. */
         fun httpClient(): OkHttpClient = OkHttpClient.Builder()

@@ -54,6 +54,7 @@ val dataModule = module {
             daemon = get(),
             profileDao = get(),
             selections = get(),
+            dispatchers = get(),
             logger = get(),
         )
     }

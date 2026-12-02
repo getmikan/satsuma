@@ -6,6 +6,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -42,18 +43,29 @@ class SubscriptionDownloaderTest {
             ),
         )
 
-        val downloaded = downloader.download(server.url("/sub/token"), "v1.0.0")
+        val downloaded = downloader.download(server.url("/sub/token"), "v1.0.0-beta.3")
 
         assertEquals("proxies: []\n", downloaded.content, "the byte order mark is dropped")
         assertEquals(10L, downloaded.quota?.total)
         assertEquals(12, downloaded.updateIntervalHours)
         assertEquals("home.yaml", downloaded.fileName)
-        assertEquals("clash.meta/v1.0.0 citrus/v1.0.0", server.takeRequest().headers["User-Agent"])
+        assertEquals("clash.meta/v1.19.34 citrus/v1.0.0-beta.3", server.takeRequest().headers["User-Agent"])
     }
 
     @Test
     fun anUnknownCoreVersionStillIdentifiesTheClient() {
-        assertEquals("clash.meta citrus", SubscriptionDownloader.userAgent(""))
+        assertEquals("clash.meta/v1.19.34 citrus", SubscriptionDownloader.userAgent(""))
+    }
+
+    @Test
+    fun theClashTokenCarriesAMihomoVersionPanelsCanCompare() {
+        // Panels match `clash.meta/vX.Y.Z` and compare it with mihomo releases: XHTTP came in
+        // 1.19.22 and its GET uplink in 1.19.32. Citrus' own 1.0.0 there hid such nodes.
+        val (major, minor, patch) = Regex("""^clash\.meta/v(\d+)\.(\d+)\.(\d+) """)
+            .find(SubscriptionDownloader.userAgent("v1.0.0-beta.3"))!!.destructured
+        assertEquals(1, major.toInt())
+        assertEquals(19, minor.toInt())
+        assertTrue(patch.toInt() >= 32, "patch $patch")
     }
 
     @Test

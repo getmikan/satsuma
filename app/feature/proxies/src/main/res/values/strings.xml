@@ -3,7 +3,9 @@
     <string name="proxies_title">Proxies</string>
     <string name="proxies_search">Search groups and nodes</string>
     <string name="proxies_core_stopped_title">The core is not running</string>
-    <string name="proxies_core_stopped_body">Start the proxy on the Overview tab to see its groups and nodes.</string>
+    <string name="proxies_core_stopped_body">Groups of the profile \"%1$s\". A node you choose in a selector is used when the proxy starts; delays, providers and the tunnel mode need the running core, and nodes of providers show up only then.</string>
+    <string name="proxies_no_profile_title">No active profile</string>
+    <string name="proxies_no_profile_body">Choose a profile on the Profiles tab to see its groups and nodes.</string>
     <string name="proxies_empty_title">Nothing found</string>
     <string name="proxies_empty_body">No group or node matches the search.</string>
     <string name="proxies_mode">Tunnel mode</string>

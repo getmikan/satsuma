@@ -11,6 +11,8 @@ import org.getmikan.satsuma.core.ui.notice.Notice
 data class ProxiesUiState(
     val connection: DaemonConnectionState = DaemonConnectionState.Disconnected,
     val coreRunning: Boolean = false,
+    /** The active profile: while the core is stopped its groups are shown. Null when none is chosen. */
+    val activeProfileName: String? = null,
     val overview: LoadState<ProxyOverview> = LoadState.Loading,
     /** A pull to refresh or an automatic reload is under way; the old groups stay visible. */
     val refreshing: Boolean = false,

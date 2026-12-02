@@ -11,6 +11,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -38,6 +39,8 @@ import org.getmikan.satsuma.core.model.CitrusCredentials
 import org.getmikan.satsuma.core.model.CitrusInfo
 import org.getmikan.satsuma.core.model.DaemonState
 import org.getmikan.satsuma.core.model.DaemonStatus
+import org.getmikan.satsuma.core.model.ProfileContent
+import org.getmikan.satsuma.core.model.ProfileInfo
 import org.getmikan.satsuma.core.model.ProfileRef
 import org.getmikan.satsuma.core.model.SatsumaContract
 import org.getmikan.satsuma.core.testing.FakeDaemonApi
@@ -103,7 +106,15 @@ class ProxiesViewModelTest {
             AppDispatchers(Dispatchers.IO, Dispatchers.Default),
             SilentLogger,
         )
-        val repository = ProxiesRepository(client, api, daemon, database.profileDao(), database.selectedNodeDao(), SilentLogger)
+        val repository = ProxiesRepository(
+            client,
+            api,
+            daemon,
+            database.profileDao(),
+            database.selectedNodeDao(),
+            AppDispatchers(Dispatchers.IO, Dispatchers.Default),
+            SilentLogger,
+        )
         return ProxiesViewModel(repository, daemon, AppPreferencesStore(InMemoryDataStore()))
     }
 
@@ -154,7 +165,53 @@ class ProxiesViewModelTest {
         assertTrue("GET /group/Proxy/delay" in requests)
     }
 
+    @Test
+    fun aStoppedCoreShowsTheGroupsOfTheActiveProfile() = runTest {
+        api.status = api.status.copy(state = DaemonState.STOPPED, citrus = CitrusInfo())
+        api.profiles["home"] = ProfileContent(ProfileInfo(id = "home", name = "Home"), PROFILE)
+        val viewModel = viewModel()
+
+        viewModel.state.test(timeout = FLOW_TIMEOUT) {
+            val state = awaitUntil { it.overview is LoadState.Ready }
+            assertFalse(state.coreRunning)
+            assertEquals("Home", state.activeProfileName)
+            val group = assertIs<LoadState.Ready<ProxyOverview>>(state.overview).value.groups.single()
+            assertEquals("Proxy", group.name)
+            assertEquals("nl-1", group.now)
+            assertEquals(listOf("nl-1", "de-1"), group.members.map { it.name })
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertTrue(requests.isEmpty(), "a stopped core is not asked: $requests")
+    }
+
+    @Test
+    fun aNodeChosenWhileTheCoreIsStoppedWaitsForItsStart() = runTest {
+        api.status = api.status.copy(state = DaemonState.STOPPED, citrus = CitrusInfo())
+        api.profiles["home"] = ProfileContent(ProfileInfo(id = "home", name = "Home"), PROFILE)
+        val viewModel = viewModel()
+
+        viewModel.state.test(timeout = FLOW_TIMEOUT) {
+            val overview = assertIs<LoadState.Ready<ProxyOverview>>(awaitUntil { it.overview is LoadState.Ready }.overview).value
+            viewModel.select(overview.groups.single(), "de-1")
+            awaitUntil { state -> (state.overview as? LoadState.Ready)?.value?.groups?.single()?.now == "de-1" }
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertEquals(listOf("Proxy" to "de-1"), database.selectedNodeDao().forProfile("home").map { it.groupName to it.nodeName })
+        assertTrue(requests.isEmpty(), "a stopped core is not asked: $requests")
+    }
+
     private companion object {
+        // Placeholder servers and ids.
+        val PROFILE = """
+            proxies:
+              - {name: nl-1, type: vless, server: nl.example.com, port: 443, uuid: 00000000-0000-4000-8000-000000000000, network: xhttp}
+              - {name: de-1, type: trojan, server: de.example.com, port: 443, password: placeholder}
+            proxy-groups:
+              - {name: Proxy, type: select, proxies: [nl-1, de-1]}
+            rules:
+              - MATCH,Proxy
+        """.trimIndent()
+
         val PROXIES = """
             {"proxies":{
               "GLOBAL":{"name":"GLOBAL","type":"Selector","now":"Proxy","all":["Proxy"]},
