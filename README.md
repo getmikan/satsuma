@@ -23,11 +23,11 @@
 
 You need Android 12–16 on an arm64-v8a or armeabi-v7a device, rooted with KernelSU, KernelSU Next, APatch or Magisk.
 
-1. Download `satsuma-module-vX.Y.Z.zip` and `Satsuma-vX.Y.Z.apk` from the [latest release](https://github.com/getmikan/satsuma/releases/latest).
-2. Install the zip in your root manager (**Modules → Install from storage**) and reboot.
-3. Install the app and allow root when it asks. The app uses root only to get an access token from the daemon when it starts; everything else goes through the daemon.
+1. Download `satsuma-module-vX.Y.Z.zip` from the [latest release](https://github.com/getmikan/satsuma/releases/latest).
+2. Install the zip in your root manager (**Modules → Install from storage**). The app comes in the zip and installs itself. KernelSU with hot install starts Satsuma right away; Magisk, APatch and older KernelSU start it after a reboot.
+3. Open the app and allow root when it asks. The app uses root only to get an access token from the daemon when it starts; everything else goes through the daemon.
 
-Module updates come through the root manager (the module has an `updateJson`). The app updates over itself: every release is signed with the same key.
+Module updates come through the root manager (the module has an `updateJson`) and bring the new app with them. On KernelSU with [hot install](https://kernelsu.org/guide/module.html#hot-install) an update needs no reboot. On Magisk and APatch the daemon and the core switch to the new version at once, while the module scripts and the WebUI change on the next reboot. The module never downgrades the app and never replaces an app signed with another key (a debug build over a release build): it says so and leaves the app and its data alone. `Satsuma-vX.Y.Z.apk` is in every release for installing the app by hand.
 
 ## Why Satsuma
 
@@ -166,7 +166,7 @@ just device-verify       # end-to-end check on a rooted device over adb
 
 `satsumad` for arm64 is built with `GOOS=android`. For armeabi-v7a it is a static `GOOS=linux` binary, because the Go toolchain cannot link `android/arm` without cgo.
 
-A `v*` tag builds the module zip, signs the APK in a job that never runs Gradle, and publishes both with `update.json`, a changelog and `SHA256SUMS`.
+A `v*` tag signs the APK in a job that never runs Gradle, builds the module zip with that APK inside, and publishes both with `update.json`, a changelog and `SHA256SUMS`. CI keeps debug builds (`satsuma-debug-apk` and `satsuma-debug-module`, a module zip with the debug APK) in the run's artifacts only; they never reach a release.
 
 ## ⛔ Forks and third-party builds
 

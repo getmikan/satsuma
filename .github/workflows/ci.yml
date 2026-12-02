@@ -158,6 +158,47 @@ jobs:
             app/*/*/build/reports/
           retention-days: 7
 
+  # Debug builds stay in the run's artifacts; only release.yml publishes, from a v* tag.
+  module-zip:
+    name: Debug module zip (with the debug APK)
+    needs: app
+    # The debug APK is uploaded even when tests or lint fail, so the zip is built then as well.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: daemon/go.sum
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: module/webroot/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: satsuma-debug-apk
+          path: debug-apk
+      - name: package-module.sh
+        run: |
+          apk=$(find debug-apk -name '*.apk' | head -n 1)
+          if [ -z "$apk" ]; then
+            echo "::error::the app job built no debug APK"
+            exit 1
+          fi
+          version=$(sed -n 's/^satsuma.versionName=//p' app/gradle.properties)
+          SATSUMA_APK="$apk" sh scripts/package-module.sh "$version-ci.$GITHUB_RUN_NUMBER"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: satsuma-debug-module
+          path: dist/satsuma-module-v*.zip
+          if-no-files-found: error
+          retention-days: 7
+
   audit:
     name: Secrets, unfinished work, open findings, workflow lint
     runs-on: ubuntu-24.04

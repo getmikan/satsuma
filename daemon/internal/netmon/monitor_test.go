@@ -156,6 +156,25 @@ func nextUpdate(t *testing.T, m *Monitor) apiv1.NetworkSnapshot {
 	}
 }
 
+// updateWhere skips snapshots until one matches: Run rebuilds right after it
+// subscribes, and that rebuild can read the fixture while a test is still
+// changing it, so one stale snapshot may come first.
+func updateWhere(t *testing.T, m *Monitor, match func(apiv1.NetworkSnapshot) bool) apiv1.NetworkSnapshot {
+	t.Helper()
+	deadline := time.After(5 * time.Second)
+	for {
+		select {
+		case snap := <-m.Updates():
+			if match(snap) {
+				return snap
+			}
+		case <-deadline:
+			t.Fatal("no matching snapshot update")
+			return apiv1.NetworkSnapshot{}
+		}
+	}
+}
+
 func TestMonitorBuildsTheSnapshotOfTheFixture(t *testing.T) {
 	fx := newMonitorFixture(t)
 	got := fx.monitor.build(context.Background())
@@ -272,7 +291,9 @@ func TestMonitorRunDebouncesAndResubscribes(t *testing.T) {
 	for range 3 {
 		watch <- struct{}{}
 	}
-	cellular := nextUpdate(t, fx.monitor)
+	cellular := updateWhere(t, fx.monitor, func(s apiv1.NetworkSnapshot) bool {
+		return s.DefaultV4 != nil && s.DefaultV4.Iface != "wlan0"
+	})
 	if cellular.DefaultV4.Iface != "rmnet_data2" || cellular.Wifi != nil || cellular.DefaultV6 != nil {
 		t.Fatalf("after wifi loss %+v %+v", cellular.DefaultV4, cellular.Wifi)
 	}
