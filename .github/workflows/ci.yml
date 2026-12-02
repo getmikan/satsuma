@@ -192,10 +192,13 @@ jobs:
           fi
           version=$(sed -n 's/^satsuma.versionName=//p' app/gradle.properties)
           SATSUMA_APK="$apk" sh scripts/package-module.sh "$version-ci.$GITHUB_RUN_NUMBER"
+      # archive: false uploads the module zip itself, so the download flashes as it is. A zipped
+      # artifact would wrap it in a second zip that root managers refuse ("file not found in
+      # archive"). The artifact takes the file's name, satsuma-module-v<version>-ci.<run>.zip.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: satsuma-debug-module
           path: dist/satsuma-module-v*.zip
+          archive: false
           if-no-files-found: error
           retention-days: 7
 
