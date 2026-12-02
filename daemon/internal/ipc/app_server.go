@@ -170,7 +170,11 @@ func (a *appAuth) wrap(next http.Handler) http.Handler {
 		}
 		if !a.authorized(r, p) {
 			a.limiter.Fail(key)
-			a.logger.Warn("refused an app request", "peer", key, "path", r.URL.Path)
+			if p.err != nil {
+				a.logger.Warn("refused an app request", "peer", key, "path", r.URL.Path, "peer_error", p.err)
+			} else {
+				a.logger.Warn("refused an app request", "peer", key, "path", r.URL.Path)
+			}
 			unauthorized(w, a.logger)
 			return
 		}
