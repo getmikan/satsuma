@@ -166,7 +166,7 @@ just device-verify       # end-to-end check on a rooted device over adb
 
 `satsumad` for arm64 is built with `GOOS=android`. For armeabi-v7a it is a static `GOOS=linux` binary, because the Go toolchain cannot link `android/arm` without cgo.
 
-A `v*` tag signs the APK in a job that never runs Gradle, builds the module zip with that APK inside, and publishes both with `update.json`, a changelog and `SHA256SUMS`. CI keeps debug builds (`satsuma-debug-apk` and `satsuma-debug-module`, a module zip with the debug APK) in the run's artifacts only; they never reach a release.
+A `v*` tag signs the APK in a job that never runs Gradle, builds the module zip with that APK inside, and publishes both with `update.json`, a changelog and `SHA256SUMS`. CI keeps debug builds (`satsuma-debug-apk`, and `satsuma-module-v<version>-ci.<run>.zip`, a module zip with the debug APK that downloads ready to flash) in the run's artifacts only; they never reach a release.
 
 ## ⛔ Forks and third-party builds
 
