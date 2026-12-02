@@ -139,6 +139,15 @@ jobs:
       # --continue: one run reports every module that fails, not only the first.
       - name: Unit tests, debug APK, lint
         run: ./gradlew testDebugUnitTest assembleDebug lintDebug --continue --stacktrace
+      # --continue lets assembleDebug finish even when tests or lint fail, so the APK is still uploaded.
+      - name: Debug APK
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: satsuma-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
+          retention-days: 7
       - name: Reports of a failed build
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
