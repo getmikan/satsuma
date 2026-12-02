@@ -5,6 +5,8 @@ pluginManagement {
                 includeGroupByRegex("com\\.android.*")
                 includeGroupByRegex("com\\.google.*")
                 includeGroupByRegex("androidx.*")
+                // KSP comes from Maven Central; a Google Maven error must not fail its resolution.
+                excludeGroup("com.google.devtools.ksp")
             }
         }
         mavenCentral()
@@ -27,6 +29,7 @@ dependencyResolutionManagement {
                 includeGroupByRegex("com\\.android.*")
                 includeGroupByRegex("com\\.google.*")
                 includeGroupByRegex("androidx.*")
+                excludeGroup("com.google.devtools.ksp")
             }
         }
         mavenCentral {
