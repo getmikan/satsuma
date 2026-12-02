@@ -3,43 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <title>Satsuma</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>Satsuma</h1>
-    <span id="state">…</span>
-  </header>
-  <dl>
-    <dt>Mode</dt><dd id="mode">—</dd>
-    <dt>Effective</dt><dd id="effective">—</dd>
-    <dt>Profile</dt><dd id="profile">—</dd>
-    <dt>Core</dt><dd id="core">—</dd>
-    <dt>Guard</dt><dd id="guard">—</dd>
-    <dt>Network</dt><dd id="network">—</dd>
-    <dt>Reason</dt><dd id="reason">—</dd>
-  </dl>
-  <div class="row">
-    <button id="start" class="primary" type="button">Start</button>
-    <button id="stop" type="button">Stop</button>
-    <button id="restart" type="button">Restart</button>
-  </div>
-  <div class="row">
-    <label for="mode-select">Data plane</label>
-    <select id="mode-select">
-      <option value="tproxy">TPROXY</option>
-      <option value="tun">TUN</option>
-      <option value="redirect">REDIRECT</option>
-      <option value="mixed">MIXED</option>
-    </select>
-  </div>
-  <div class="row">
-    <button id="dashboard" type="button">Open zashboard</button>
-  </div>
-  <p id="message" role="status"></p>
-  <footer id="daemon">satsumad</footer>
+  <main>
+    <header class="top">
+      <h1>Satsuma</h1>
+      <span id="version" class="muted small"></span>
+    </header>
+
+    <section class="card hero" aria-live="polite">
+      <div class="state-line">
+        <span id="dot" class="dot" aria-hidden="true"></span>
+        <span id="state" class="state">…</span>
+      </div>
+      <p id="summary" class="summary muted"></p>
+      <div class="actions">
+        <button id="toggle" class="primary" type="button" data-i18n="start">Start</button>
+        <button id="restart" type="button" data-i18n="restart">Restart</button>
+      </div>
+    </section>
+
+    <section id="notice" class="card notice" hidden>
+      <p class="notice-title" id="notice-title"></p>
+      <p class="notice-body" id="notice-body"></p>
+      <button id="open-app" type="button" data-i18n="openApp">Open the Satsuma app</button>
+    </section>
+
+    <p id="message" class="message" role="alert" hidden></p>
+
+    <section class="card">
+      <h2 data-i18n="details">Details</h2>
+      <dl class="rows">
+        <div><dt data-i18n="profile">Profile</dt><dd id="profile">—</dd></div>
+        <div><dt data-i18n="core">Core</dt><dd id="core">—</dd></div>
+        <div><dt data-i18n="guard">Anti-Leak Lock</dt><dd id="guard">—</dd></div>
+        <div><dt data-i18n="network">Network</dt><dd id="network">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="dataPlane">Data plane</h2>
+      <div class="segments" role="radiogroup" aria-labelledby="mode-label">
+        <span id="mode-label" class="sr-only" data-i18n="dataPlane">Data plane</span>
+        <label><input type="radio" name="mode" value="tproxy"><span>TPROXY</span></label>
+        <label><input type="radio" name="mode" value="tun"><span>TUN</span></label>
+        <label><input type="radio" name="mode" value="redirect"><span>REDIRECT</span></label>
+        <label><input type="radio" name="mode" value="mixed"><span>MIXED</span></label>
+      </div>
+      <p id="effective" class="small muted"></p>
+    </section>
+
+    <section class="card links">
+      <button id="dashboard" class="link" type="button">
+        <span><span class="link-title" data-i18n="dashboard">Dashboard</span><span class="small muted">zashboard</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
+      <button id="app" class="link" type="button">
+        <span><span class="link-title" data-i18n="app">Satsuma app</span><span class="small muted" data-i18n="appHint">Profiles, apps, settings</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
+    </section>
+
+    <footer id="daemon" class="small muted">satsumad</footer>
+  </main>
   <script src="main.js" defer></script>
 </body>
 </html>
