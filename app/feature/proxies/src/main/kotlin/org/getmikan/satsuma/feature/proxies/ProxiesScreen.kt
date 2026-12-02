@@ -2,7 +2,9 @@ package org.getmikan.satsuma.feature.proxies
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,8 +14,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.PowerOff
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -71,11 +76,11 @@ fun ProxiesScreen(viewModel: ProxiesViewModel = koinViewModel()) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProxiesBody(state: ProxiesUiState, viewModel: ProxiesViewModel) {
-    if (!state.coreRunning) {
+    if (!state.coreRunning && state.activeProfileName == null) {
         EmptyState(
             icon = Icons.Outlined.PowerOff,
-            title = stringResource(R.string.proxies_core_stopped_title),
-            body = stringResource(R.string.proxies_core_stopped_body),
+            title = stringResource(R.string.proxies_no_profile_title),
+            body = stringResource(R.string.proxies_no_profile_body),
         )
         return
     }
@@ -90,6 +95,9 @@ private fun ProxiesBody(state: ProxiesUiState, viewModel: ProxiesViewModel) {
 private fun Groups(state: ProxiesUiState, overview: ProxyOverview, viewModel: ProxiesViewModel) {
     val groups = GroupPresentation.visible(overview.groups, state.query, state.sortOrder, state.testedDelays)
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (!state.coreRunning) {
+            item(key = STOPPED_KEY) { CoreStoppedNotice(state.activeProfileName.orEmpty()) }
+        }
         item(key = SEARCH_KEY) {
             OutlinedTextField(
                 value = state.query,
@@ -111,11 +119,26 @@ private fun Groups(state: ProxiesUiState, overview: ProxyOverview, viewModel: Pr
                 busy = group.name in state.busyGroups,
                 health = state.chainHealth[group.name],
                 onSelect = { node -> viewModel.select(group, node) },
-                onTest = { viewModel.testGroup(group) },
+                onTest = if (state.coreRunning) ({ viewModel.testGroup(group) }) else null,
             )
         }
     }
 }
 
+/** The groups below come from the profile: what a stopped core cannot do is said here once. */
+@Composable
+private fun CoreStoppedNotice(profile: String) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Outlined.PowerOff, contentDescription = null)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.proxies_core_stopped_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.proxies_core_stopped_body, profile), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+private const val STOPPED_KEY = "stopped"
 private const val SEARCH_KEY = "search"
 private const val EMPTY_KEY = "empty"

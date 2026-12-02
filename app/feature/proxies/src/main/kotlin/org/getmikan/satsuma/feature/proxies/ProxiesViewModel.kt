@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.getmikan.satsuma.core.citrus.model.ChainHealth
 import org.getmikan.satsuma.core.citrus.model.CitrusMode
+import org.getmikan.satsuma.core.citrus.model.GroupKind
 import org.getmikan.satsuma.core.common.error.AppError
 import org.getmikan.satsuma.core.common.state.LoadState
 import org.getmikan.satsuma.core.data.daemon.DaemonRepository
@@ -31,9 +32,14 @@ import org.getmikan.satsuma.core.data.proxies.ProxyGroup
 import org.getmikan.satsuma.core.data.proxies.ProxyOverview
 import org.getmikan.satsuma.core.datastore.AppPreferencesStore
 import org.getmikan.satsuma.core.datastore.ProxySortOrder
+import org.getmikan.satsuma.core.model.ProfileRef
 import org.getmikan.satsuma.core.ui.notice.Notice
 
-/** Groups and nodes of the running core: choose, test delays, switch the tunnel mode, update providers. */
+/**
+ * Groups and nodes of the running core: choose, test delays, switch the tunnel mode, update
+ * providers. While the core is stopped the groups come from the active profile, and a chosen node
+ * is remembered for the core to take when it starts.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProxiesViewModel(
     private val proxies: ProxiesRepository,
@@ -46,8 +52,27 @@ class ProxiesViewModel(
     // A new core process (or a ready flip) means a new set of groups: load again.
     private val coreRun = daemon.status.map { status -> status?.citrus?.let { if (it.running && it.ready) it.pid else null } }.distinctUntilChanged()
 
-    private val overview: Flow<LoadState<ProxyOverview>> = combine(reloads, coreRun) { _, pid -> pid }
-        .flatMapLatest { pid -> if (pid == null) flowOf(LoadState.Loading) else load() }
+    // Where the groups come from: the core once it is ready, the active profile while it is stopped.
+    private val source: Flow<GroupSource> = daemon.status.map { status ->
+        val citrus = status?.citrus
+        when {
+            citrus?.running == true && citrus.ready -> GroupSource.Core(citrus.pid)
+            citrus?.running == true -> GroupSource.Starting
+            else -> GroupSource.Profile(status?.activeProfile)
+        }
+    }.distinctUntilChanged()
+
+    private val overview: Flow<LoadState<ProxyOverview>> = combine(reloads, source) { _, source -> source }
+        .flatMapLatest { source ->
+            when (source) {
+                is GroupSource.Core -> load { proxies.overview() }
+                GroupSource.Starting -> flowOf(LoadState.Loading)
+                is GroupSource.Profile -> {
+                    val profile = source.profile
+                    if (profile == null) flowOf(LoadState.Ready(NO_GROUPS)) else load { proxies.profileOverview(profile) ?: NO_GROUPS }
+                }
+            }
+        }
         .onStart { emit(LoadState.Loading) }
         // A fresh load carries the delays Citrus recorded, including the ones tested here.
         .onEach { if (it is LoadState.Ready) local.update { state -> state.copy(testedDelays = emptyMap()) } }
@@ -57,15 +82,16 @@ class ProxiesViewModel(
     }
 
     val state: StateFlow<ProxiesUiState> = combine(
-        combine(daemon.connection, daemon.status) { connection, status -> connection to (status?.citrus?.running == true) },
+        combine(daemon.connection, daemon.status) { connection, status -> Triple(connection, status?.citrus?.running == true, status?.activeProfile?.name) },
         overview,
         chainHealth,
         preferences.preferences.map { it.proxySortOrder },
         local,
-    ) { (connection, running), overview, health, sortOrder, local ->
+    ) { (connection, running, profileName), overview, health, sortOrder, local ->
         local.copy(
             connection = connection,
             coreRunning = running,
+            activeProfileName = profileName,
             overview = overview,
             chainHealth = health,
             sortOrder = sortOrder,
@@ -87,16 +113,28 @@ class ProxiesViewModel(
 
     fun select(group: ProxyGroup, node: String) {
         if (!group.kind.selectable || group.now == node) return
+        if (!state.value.coreRunning) {
+            // Only a selector keeps a choice the core can take at start (restoreSelections).
+            if (group.kind != GroupKind.SELECTOR) return
+            onGroup(group.name) {
+                proxies.remember(group.name, node)
+                refresh()
+            }
+            return
+        }
         onGroup(group.name) {
             proxies.select(group.name, node)
             refresh()
         }
     }
 
-    fun testGroup(group: ProxyGroup) = onGroup(group.name) {
-        val delays = proxies.testGroup(group)
-        val tested = group.members.associate { it.name to delays[it.name] }
-        local.update { it.copy(testedDelays = it.testedDelays + tested) }
+    fun testGroup(group: ProxyGroup) {
+        if (!state.value.coreRunning) return
+        onGroup(group.name) {
+            val delays = proxies.testGroup(group)
+            val tested = group.members.associate { it.name to delays[it.name] }
+            local.update { it.copy(testedDelays = it.testedDelays + tested) }
+        }
     }
 
     fun setMode(mode: CitrusMode) {
@@ -121,8 +159,8 @@ class ProxiesViewModel(
     fun onNoticeShown() = local.update { it.copy(notice = null) }
 
     // No Loading here: a refresh keeps the groups on screen until the new ones arrive.
-    private fun load(): Flow<LoadState<ProxyOverview>> = flow {
-        val loaded = loadState { proxies.overview() }
+    private fun load(block: suspend () -> ProxyOverview): Flow<LoadState<ProxyOverview>> = flow {
+        val loaded = loadState { block() }
         local.update { it.copy(refreshing = false) }
         emit(loaded)
     }
@@ -148,7 +186,16 @@ class ProxiesViewModel(
 
     private fun fail(error: AppError) = local.update { it.copy(notice = Notice.Failure(error)) }
 
+    private sealed interface GroupSource {
+        data class Core(val pid: Int) : GroupSource
+
+        data object Starting : GroupSource
+
+        data class Profile(val profile: ProfileRef?) : GroupSource
+    }
+
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
+        val NO_GROUPS = ProxyOverview(CitrusMode.RULE, emptyList())
     }
 }

@@ -38,7 +38,7 @@ import org.getmikan.satsuma.core.ui.component.StatusTone
 /** A group: its type, the node in use, a delay test, and its members (or hops of a chain) when expanded. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun GroupCard(group: ProxyGroup, busy: Boolean, health: ChainHealth?, onSelect: (String) -> Unit, onTest: () -> Unit) {
+internal fun GroupCard(group: ProxyGroup, busy: Boolean, health: ChainHealth?, onSelect: (String) -> Unit, onTest: (() -> Unit)?) {
     var expanded by rememberSaveable(group.name) { mutableStateOf(false) }
     ElevatedCard(Modifier.fillMaxWidth().animateContentSize()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -54,7 +54,7 @@ internal fun GroupCard(group: ProxyGroup, busy: Boolean, health: ChainHealth?, o
                 StatusChip(stringResource(group.kind.labelRes()), StatusTone.NEUTRAL)
                 if (busy) {
                     LoadingIndicator(Modifier.size(40.dp))
-                } else {
+                } else if (onTest != null) {
                     IconButton(onClick = onTest) { Icon(Icons.Outlined.Speed, stringResource(R.string.proxies_test, group.name)) }
                 }
                 IconButton(onClick = { expanded = !expanded }) {
@@ -65,7 +65,8 @@ internal fun GroupCard(group: ProxyGroup, busy: Boolean, health: ChainHealth?, o
                 }
             }
             if (group.kind == GroupKind.CHAIN) ChainHops(group, health)
-            if (expanded) Members(group, enabled = !busy, onSelect = onSelect)
+            // A stopped core keeps only a selector's choice (it takes it when it starts).
+            if (expanded) Members(group, enabled = !busy && (onTest != null || group.kind == GroupKind.SELECTOR), onSelect = onSelect)
         }
     }
 }

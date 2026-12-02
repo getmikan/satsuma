@@ -18,6 +18,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.work.runtime)
     implementation(libs.okhttp)
+    // Reads a stopped core's groups from the profile YAML (proxies screen).
+    implementation(libs.snakeyaml.engine)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.workmanager)
