@@ -53,12 +53,14 @@ class ProxiesViewModel(
     private val coreRun = daemon.status.map { status -> status?.citrus?.let { if (it.running && it.ready) it.pid else null } }.distinctUntilChanged()
 
     // Where the groups come from: the core once it is ready, the active profile while it is stopped.
+    // Until the daemon's status is known, neither: the groups keep loading.
     private val source: Flow<GroupSource> = daemon.status.map { status ->
         val citrus = status?.citrus
         when {
+            status == null -> GroupSource.Pending
             citrus?.running == true && citrus.ready -> GroupSource.Core(citrus.pid)
-            citrus?.running == true -> GroupSource.Starting
-            else -> GroupSource.Profile(status?.activeProfile)
+            citrus?.running == true -> GroupSource.Pending
+            else -> GroupSource.Profile(status.activeProfile)
         }
     }.distinctUntilChanged()
 
@@ -66,7 +68,7 @@ class ProxiesViewModel(
         .flatMapLatest { source ->
             when (source) {
                 is GroupSource.Core -> load { proxies.overview() }
-                GroupSource.Starting -> flowOf(LoadState.Loading)
+                GroupSource.Pending -> flowOf(LoadState.Loading)
                 is GroupSource.Profile -> {
                     val profile = source.profile
                     if (profile == null) flowOf(LoadState.Ready(NO_GROUPS)) else load { proxies.profileOverview(profile) ?: NO_GROUPS }
@@ -189,7 +191,7 @@ class ProxiesViewModel(
     private sealed interface GroupSource {
         data class Core(val pid: Int) : GroupSource
 
-        data object Starting : GroupSource
+        data object Pending : GroupSource
 
         data class Profile(val profile: ProfileRef?) : GroupSource
     }
