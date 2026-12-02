@@ -1,5 +1,6 @@
 package org.getmikan.satsuma.feature.telemetry
 
+import androidx.lifecycle.viewModelScope
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import java.net.InetAddress
@@ -14,7 +15,10 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -49,6 +53,7 @@ class TelemetryViewModelTest {
     private val api = FakeDaemonApi()
     private val controller = MockWebServer()
     private val requests = CopyOnWriteArrayList<String>()
+    private val viewModels = CopyOnWriteArrayList<TelemetryViewModel>()
 
     @BeforeTest
     fun setUp() {
@@ -72,6 +77,9 @@ class TelemetryViewModelTest {
 
     @AfterTest
     fun tearDown() {
+        // A request still in flight (the core version after the rules) would come back to a main
+        // dispatcher already reset and fail the next test: let it end while main is still set.
+        runBlocking { viewModels.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() } }
         controller.close()
         Dispatchers.resetMain()
     }
@@ -85,7 +93,7 @@ class TelemetryViewModelTest {
             AppDispatchers(Dispatchers.IO, Dispatchers.Default),
             SilentLogger,
         )
-        return TelemetryViewModel(TelemetryRepository(citrus, api, daemon), daemon)
+        return TelemetryViewModel(TelemetryRepository(citrus, api, daemon), daemon).also(viewModels::add)
     }
 
     private suspend fun ReceiveTurbine<TelemetryUiState>.awaitUntil(predicate: (TelemetryUiState) -> Boolean): TelemetryUiState {
