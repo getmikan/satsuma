@@ -1,0 +1,88 @@
+name: 🐛 Bug report
+description: Something in Satsuma does not work. Only when Satsuma is the only proxy on the device.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > ⛔ **Support only when Satsuma is the only proxy on the device.**
+        > If the device also has other proxy or VPN modules and apps, or a firewall that changes iptables or nftables rules, there is no support.
+        >
+        > ⛔ **Поддержка только если Satsuma — единственный прокси на устройстве.**
+        > Если на устройстве есть другие прокси- или VPN-модули и приложения или файрвол, который меняет правила iptables или nftables, поддержки не будет.
+
+        Forks and builds from other sources are not supported.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you submit
+      options:
+        - label: "**Satsuma is the only proxy on this device.** Otherwise there is no support. / **Satsuma — единственный прокси на устройстве.** Иначе поддержки не будет."
+          required: true
+        - label: I use a build from this repository (a release or a CI build), not a fork or someone else's build.
+          required: true
+        - label: I searched the [existing issues](https://github.com/getmikan/satsuma/issues?q=is%3Aissue) and found nothing about this.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: Satsuma version
+      description: "`satsumad version` run as root, or the module version in the root manager."
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: Pixel 8, Android 16
+    validations:
+      required: true
+  - type: dropdown
+    id: root
+    attributes:
+      label: Root
+      options:
+        - KernelSU
+        - KernelSU Next
+        - APatch
+        - Magisk
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - TPROXY
+        - TUN
+        - REDIRECT
+        - MIXED
+        - Not sure
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Turn on …
+        3. See …
+  - type: textarea
+    id: diag
+    attributes:
+      label: satsumad diag
+      description: Run `/data/adb/satsuma/bin/satsumad diag` as root and paste the output. Remove server addresses.
+      render: shell
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: From the logs screen of the app. Remove server addresses and keys.
+      render: shell
