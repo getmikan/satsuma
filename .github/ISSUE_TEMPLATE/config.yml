@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Citrus core
+    url: https://github.com/getmikan/Citrus/issues/new/choose
+    about: Problems in the proxy core itself, the same on every platform.

@@ -1,0 +1,30 @@
+name: ✨ Feature request
+description: An idea for Satsuma
+labels: ["enhancement"]
+body:
+  - type: checkboxes
+    id: search
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the [existing issues](https://github.com/getmikan/satsuma/issues?q=is%3Aissue) and found nothing like this.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you want to do and what gets in the way now.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution
+      description: How it should work in the app, the module or the WebUI.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other ways you tried or use now.
